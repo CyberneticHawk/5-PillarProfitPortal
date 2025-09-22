@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
   <title>5-Pillar Profit Snapshot (Lite)</title>
 
   <!-- Inter + Tailwind (CDN) -->
@@ -12,47 +15,83 @@
   <style>
     body { font-family: Inter, ui-sans-serif, system-ui }
 
+    /* iOS text auto-resize + safe area */
+    html, body { -webkit-text-size-adjust: 100%; }
+    @supports (padding: max(0px)) {
+      body {
+        padding-left:  max(env(safe-area-inset-left), 0px);
+        padding-right: max(env(safe-area-inset-right), 0px);
+      }
+    }
+
     /* Chip checkboxes (visual ON/OFF without JS) */
     .chipbox input { display:none }
     .chipbox label {
-      display:inline-flex; align-items:center; gap:.4rem;
-      padding:.45rem .75rem; border-radius:.6rem;
+      display:inline-flex; align-items:center; gap:.45rem;
+      padding:.48rem .78rem; border-radius:.65rem;
       border:1px solid #cbd5e1; background:#fff; color:#334155;
       font-size:13.5px; font-weight:600; cursor:pointer; user-select:none;
+      -webkit-tap-highlight-color: transparent;
     }
     .chipbox input:checked + label {
       background:#ecfdf5; border-color:#a7f3d0; color:#065f46;
     }
 
     /* Dials */
-    .dial { width:126px; height:126px; border-radius:9999px; position:relative;
-      background:conic-gradient(#22c55e var(--p,0%), #e5e7eb 0%); }
+    .dial {
+      width:126px; height:126px; border-radius:9999px; position:relative;
+      background:conic-gradient(#22c55e var(--p,0%), #e5e7eb 0%);
+    }
     .dial::after { content:""; position:absolute; inset:12px; border-radius:9999px; background:white; box-shadow:inset 0 0 0 1px #e5e7eb; }
     .dial > .val { position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size:18px; color:#0f172a }
     .dial > .lbl { position:absolute; left:0; right:0; bottom:-26px; text-align:center; font-size:12.5px; color:#475569 }
 
     .badge { font-size:11.5px; padding:2px 6px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace }
+
+    /* ===== Mobile comfort (iOS + Android) ===== */
+    @media (max-width: 640px) {
+      /* bump small body copy */
+      .text-\[13\.5px\] { font-size: 15px !important; }
+      /* headings slightly smaller than desktop but still strong */
+      h2.text-\[22px\] { font-size: 20px !important; }
+
+      /* bigger chips */
+      .chipbox label { padding: .62rem .95rem; font-size: .96rem; }
+
+      /* inputs: 16px prevents iOS zoom-on-focus */
+      input[type="number"], input[type="text"] {
+        padding: .85rem 1rem !important;
+        font-size: 16px !important;
+        border-radius: .9rem !important;
+      }
+
+      /* larger dials for legibility on phones */
+      .dial { width:148px; height:148px; }
+      .dial::after { inset:14px; }
+      .dial > .val { font-size:19px; }
+    }
   </style>
 </head>
 
 <body class="bg-slate-100 text-slate-800">
-  <div class="max-w-[1100px] mx-auto p-6 md:p-8">
+  <div class="max-w-[1100px] mx-auto p-4 sm:p-6 md:p-8">
 
     <!-- Header -->
     <div class="flex items-start justify-between gap-6">
       <div>
-        <h1 class="text-[40px] leading-tight font-semibold tracking-tight">5-Pillar Profit Snapshot (Lite)</h1>
+        <h1 class="text-[32px] sm:text-[40px] leading-tight font-semibold tracking-tight">5-Pillar Profit Snapshot (Lite)</h1>
         <p class="text-[13.5px] text-slate-500">Framework • Foundations • Systems • Numbers (Deep Dive) • Strategy</p>
       </div>
-      <button id="btnPng" class="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg text-white bg-slate-800 hover:bg-slate-900" title="Download PNG">
+      <button id="btnPng" class="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg text-white bg-slate-800 hover:bg-slate-900"
+        title="Download PNG">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
         PNG
       </button>
     </div>
 
     <!-- Canvas -->
-    <div id="capture" class="mt-6 rounded-2xl bg-white/70 backdrop-blur-sm border border-slate-200 p-6 md:p-7">
+    <div id="capture" class="mt-6 rounded-2xl bg-white/70 backdrop-blur-sm border border-slate-200 p-5 sm:p-6 md:p-7">
 
       <!-- Context ribbon -->
       <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 mb-6">
@@ -69,61 +108,64 @@
           <h2 class="text-[22px] font-semibold tracking-tight text-emerald-700">Framework — the game as it is</h2>
         </div>
 
-        <div class="mt-4">
-          <svg viewBox="0 0 900 430" class="w-full h-[350px] md:h-[390px]">
-            <rect x="10" y="20"  width="880" height="80" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-opacity=".5"/>
-            <rect x="10" y="140" width="880" height="180" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
-            <rect x="10" y="340" width="880" height="80" rx="12" fill="#fef2f2" stroke="#fecdd3"/>
+        <!-- Mobile-friendly pan for the SVG -->
+        <div class="mt-4 -mx-5 sm:mx-0 overflow-x-auto">
+          <div class="min-w-[720px] sm:min-w-0">
+            <svg viewBox="0 0 900 430" class="w-[900px] sm:w-full h-auto md:h-[390px]">
+              <rect x="10" y="20"  width="880" height="80" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-opacity=".5"/>
+              <rect x="10" y="140" width="880" height="180" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+              <rect x="10" y="340" width="880" height="80" rx="12" fill="#fef2f2" stroke="#fecdd3"/>
 
-            <text x="30" y="48" font-size="13" fill="#065f46" font-weight="700">Suppliers / Providers (incl. rent)</text>
-            <text x="30" y="168" font-size="13" fill="#334155" font-weight="700">Players</text>
-            <text x="30" y="368" font-size="13" fill="#9f1239" font-weight="700">Consumers</text>
+              <text x="30" y="48" font-size="13" fill="#065f46" font-weight="700">Suppliers / Providers (incl. rent)</text>
+              <text x="30" y="168" font-size="13" fill="#334155" font-weight="700">Players</text>
+              <text x="30" y="368" font-size="13" fill="#9f1239" font-weight="700">Consumers</text>
 
-            <g>
-              <rect x="210" y="64" width="140" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="280" y="82" text-anchor="middle" font-size="12">Food Suppliers</text>
-              <rect x="360" y="64" width="160" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="440" y="82" text-anchor="middle" font-size="12">Packaging & Utilities</text>
-              <rect x="540" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="600" y="82" text-anchor="middle" font-size="12">Couriers</text>
-              <rect x="680" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="740" y="82" text-anchor="middle" font-size="12">Premises Rent</text>
-            </g>
+              <g>
+                <rect x="210" y="64" width="140" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="280" y="82" text-anchor="middle" font-size="12">Food Suppliers</text>
+                <rect x="360" y="64" width="160" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="440" y="82" text-anchor="middle" font-size="12">Packaging & Utilities</text>
+                <rect x="540" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="600" y="82" text-anchor="middle" font-size="12">Couriers</text>
+                <rect x="680" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="740" y="82" text-anchor="middle" font-size="12">Premises Rent</text>
+              </g>
 
-            <g stroke="#94a3b8" stroke-width="1.8" marker-end="url(#fw-arrow)"><line x1="450" y1="100" x2="450" y2="140"/></g>
+              <g stroke="#94a3b8" stroke-width="1.8" marker-end="url(#fw-arrow)"><line x1="450" y1="100" x2="450" y2="140"/></g>
 
-            <g>
-              <rect x="130" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#22c55e"/>
-              <text x="230" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Your takeaway</text>
-              <text x="230" y="222" text-anchor="middle" font-size="11" fill="#475569">Independent</text>
+              <g>
+                <rect x="130" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#22c55e"/>
+                <text x="230" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Your takeaway</text>
+                <text x="230" y="222" text-anchor="middle" font-size="11" fill="#475569">Independent</text>
 
-              <rect x="360" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
-              <text x="460" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Other takeaways</text>
-              <text x="460" y="222" text-anchor="middle" font-size="11" fill="#475569">Like-for-like independents</text>
+                <rect x="360" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
+                <text x="460" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Other takeaways</text>
+                <text x="460" y="222" text-anchor="middle" font-size="11" fill="#475569">Like-for-like independents</text>
 
-              <rect x="590" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
-              <text x="690" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Dark kitchens</text>
-              <text x="690" y="222" text-anchor="middle" font-size="11" fill="#475569">App-only • lower overheads</text>
-            </g>
+                <rect x="590" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
+                <text x="690" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Dark kitchens</text>
+                <text x="690" y="222" text-anchor="middle" font-size="11" fill="#475569">App-only • lower overheads</text>
+              </g>
 
-            <g stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6">
-              <line x1="230" y1="236" x2="230" y2="260"/><line x1="460" y1="236" x2="460" y2="260"/><line x1="230" y1="260" x2="460" y2="260"/>
-            </g>
+              <g stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6">
+                <line x1="230" y1="236" x2="230" y2="260"/><line x1="460" y1="236" x2="460" y2="260"/><line x1="230" y1="260" x2="460" y2="260"/>
+              </g>
 
-            <g stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6">
-              <line x1="690" y1="236" x2="690" y2="300"/><line x1="345" y1="260" x2="345" y2="300"/><line x1="345" y1="300" x2="690" y2="300"/>
-            </g>
-            <g><rect x="430" y="282" width="175" height="44" rx="10" fill="#e0f2fe" stroke="#38bdf8"/>
-              <text x="517.5" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">Apps</text>
-              <text x="517.5" y="316" text-anchor="middle" font-size="10.5" fill="#0369a1">Fees ~30%</text></g>
+              <g stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6">
+                <line x1="690" y1="236" x2="690" y2="300"/><line x1="345" y1="260" x2="345" y2="300"/><line x1="345" y1="300" x2="690" y2="300"/>
+              </g>
+              <g><rect x="430" y="282" width="175" height="44" rx="10" fill="#e0f2fe" stroke="#38bdf8"/>
+                <text x="517.5" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">Apps</text>
+                <text x="517.5" y="316" text-anchor="middle" font-size="10.5" fill="#0369a1">Fees ~30%</text></g>
 
-            <rect x="140" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#22c55e"/>
-            <text x="220" y="384" text-anchor="middle" font-size="12" fill="#166534">Direct (own site / phone)</text>
+              <rect x="140" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#22c55e"/>
+              <text x="220" y="384" text-anchor="middle" font-size="12" fill="#166534">Direct (own site / phone)</text>
 
-            <rect x="340" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#fb7185"/>
-            <text x="420" y="384" text-anchor="middle" font-size="12" fill="#9f1239">Indirect (via apps)</text>
+              <rect x="340" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#fb7185"/>
+              <text x="420" y="384" text-anchor="middle" font-size="12" fill="#9f1239">Indirect (via apps)</text>
 
-            <g stroke="#22c55e" stroke-width="2" marker-end="url(#fw-arrow)"><line x1="220" y1="360" x2="345" y2="260"/></g>
-            <g stroke="#38bdf8" stroke-width="2" marker-end="url(#fw-arrow)"><line x1="420" y1="360" x2="517.5" y2="326"/></g>
+              <g stroke="#22c55e" stroke-width="2" marker-end="url(#fw-arrow)"><line x1="220" y1="360" x2="345" y2="260"/></g>
+              <g stroke="#38bdf8" stroke-width="2" marker-end="url(#fw-arrow)"><line x1="420" y1="360" x2="517.5" y2="326"/></g>
 
-            <defs><marker id="fw-arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill="#64748b"></path></marker></defs>
-          </svg>
+              <defs><marker id="fw-arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill="#64748b"></path></marker></defs>
+            </svg>
+          </div>
         </div>
 
         <ul class="mt-3 space-y-1.5 text-[15px] leading-relaxed">
@@ -140,11 +182,13 @@
         </div>
       </section>
 
-      <!-- FOUNDATIONS (toggles only) -->
-      <section class="rounded-xl border border-amber-200 bg-white p-6 shadow-sm mb-4">
+      <!-- FOUNDATIONS -->
+      <section class="rounded-xl border border-amber-200 bg-white p-5 sm:p-6 shadow-sm mb-4">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <div class="flex items-center gap-2"><span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 ring-1 ring-amber-200 text-[18px]">🧱</span>
-            <h2 class="text-[20px] font-semibold tracking-tight text-amber-700">Foundations — Win tonight</h2></div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 ring-1 ring-amber-200 text-[18px]">🧱</span>
+            <h2 class="text-[20px] sm:text-[22px] font-semibold tracking-tight text-amber-700">Foundations — Win tonight</h2>
+          </div>
           <span id="relLock" class="badge hidden bg-rose-50 text-rose-700 border border-rose-200">🔒 BLOCKED</span>
         </div>
         <p class="text-[13.5px] text-slate-600">Flip what’s true — no numbers here.</p>
@@ -168,11 +212,13 @@
         <button id="btnRecalc1" class="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 text-[13.5px] bg-white hover:bg-slate-50">↻ Recalculate</button>
       </section>
 
-      <!-- SYSTEMS (toggles only) -->
-      <section class="rounded-xl border border-sky-200 bg-white p-6 shadow-sm mb-6">
+      <!-- SYSTEMS -->
+      <section class="rounded-xl border border-sky-200 bg-white p-5 sm:p-6 shadow-sm mb-6">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <div class="flex items-center gap-2"><span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 ring-1 ring-sky-200 text-[18px]">🧩</span>
-            <h2 class="text-[20px] font-semibold tracking-tight text-sky-700">Systems — Win repeat &amp; switch</h2></div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 ring-1 ring-sky-200 text-[18px]">🧩</span>
+            <h2 class="text-[20px] sm:text-[22px] font-semibold tracking-tight text-sky-700">Systems — Win repeat &amp; switch</h2>
+          </div>
           <span id="dataLock" class="badge hidden bg-rose-50 text-rose-700 border border-rose-200">🔒 BLOCKED</span>
         </div>
         <p class="text-[13.5px] text-slate-600">Flip what’s true — data/stack only.</p>
@@ -202,8 +248,8 @@
         <span id="insight">Flip the switches above and enter rough numbers below to see your next best move.</span>
       </div>
 
-      <!-- NUMBERS (all money here) -->
-      <section class="rounded-xl border border-rose-200 bg-white p-6 shadow-sm">
+      <!-- NUMBERS -->
+      <section class="rounded-xl border border-rose-200 bg-white p-5 sm:p-6 shadow-sm">
         <div class="flex items-center gap-2">
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 ring-1 ring-rose-200 text-[18px]">📊</span>
           <h2 class="text-[22px] font-semibold tracking-tight text-rose-700">Numbers (Deep Dive)</h2>
@@ -237,7 +283,7 @@
       </section>
 
       <!-- STRATEGY -->
-      <section class="rounded-xl border border-violet-200 bg-white p-6 shadow-sm mt-6">
+      <section class="rounded-xl border border-violet-200 bg-white p-5 sm:p-6 shadow-sm mt-6">
         <div class="flex items-center gap-2">
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-violet-50 ring-1 ring-violet-200 text-[18px]">🚀</span>
           <h2 class="text-[22px] font-semibold tracking-tight text-violet-700">Strategy — Next best moves</h2>
@@ -345,7 +391,6 @@
       const items = [];
       const push = (title, why, weight=1) => items.push({title, why, weight});
 
-      // Foundational blockers/gaps
       if (R.relBlocked){
         if (!R.toggles.spof) push('Remove single point of failure','Add cover/SOP so one absence can’t stop service.',4);
         if (!R.toggles.peak) push('Lock in Peak QC','Prep/hold/pack standards for rush hour.',4);
@@ -354,7 +399,6 @@
       if (!R.toggles.backups) push('Add backups','Chef/front/courier contingencies.',2);
       if (!R.toggles.multi)   push('Cross-train for multi-role','Resilience at peak and sickness cover.',2);
 
-      // Data blockers/gaps
       if (R.dataBlocked){
         if (!R.toggles.exp)  push('Enable 90-day exports','You can’t target/measure without data access.',4);
         if (!R.toggles.intr) push('Connect POS ↔ web ↔ courier','Remove double entry; unified orders.',4);
@@ -363,7 +407,6 @@
       if (!R.toggles.pos) push('Stabilise POS','Core transaction spine for reporting.',2);
       if (!R.toggles.crm) push('Switch on reviews/CRM', R.dataBlocked? 'Queue after exports/integrations.' : 'Keep repeat orders warm.', R.dataBlocked?1:2);
 
-      // Money leaks
       const over = (val, a, b) => val > b ? 'critical' : (val > a ? 'caution' : 'ok');
       const salFlag  = over(n.salPct, 26, 30), rentFlag = over(n.rentPct, 10, 12), suppFlag = over(n.suppPct, 35, 38);
       const appHeavy = (n.mixPct > 0.5 && n.appFee >= 0.12);
@@ -372,12 +415,9 @@
       if (salFlag !== 'ok')  push('Fix staffing cost ratio', `Salaries at ${n.salPct.toFixed(1)}% — tighten rota/cross-train.`, salFlag==='critical'?3:2);
       if (suppFlag !== 'ok') push('Menu engineering / COGS', `Suppliers at ${n.suppPct.toFixed(1)}% — bundles, bands, portions, waste.`, suppFlag==='critical'?3:2);
       if (rentFlag !== 'ok') push('Lift volume vs fixed rent', `Rent at ${n.rentPct.toFixed(1)}% — push collection/upsell; extend profitable hours if Reliability ≥70%.`, rentFlag==='critical'?2:1);
-      if (appHeavy) {
-        push('Shift 10–20% from apps → direct', `Recover ${toGBP(low)}–${toGBP(high)}/mo via better mobile on-ramp & fee timing.`, 3);
-      }
+      if (appHeavy)  push('Shift 10–20% from apps → direct', `Recover ${toGBP(low)}–${toGBP(high)}/mo via better mobile on-ramp & fee timing.`, 3);
       if (cardHeavy) push('Optimise card cost', 'Negotiate rate; reduce needless card retries.', 1);
 
-      // Sort & render top 6
       items.sort((a,b)=>b.weight-a.weight);
       const box = document.getElementById('strategyList');
       box.innerHTML='';
