@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>5-Pillar Profit Snapshot (Lite)</title>
+
+  <!-- Inter + Tailwind -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter','ui-sans-serif','system-ui'] },
+          boxShadow: { card: '0 8px 20px rgba(15,23,42,.06)' }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui }
+
+    .ibox { @apply w-full rounded-lg border border-slate-300 px-3 py-2 text-[14.5px] bg-white }
+    .ibox:focus { @apply outline-none ring-2 ring-sky-200 }
+    .btn  { @apply inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg text-white bg-slate-800 hover:bg-slate-900 }
+    .mono { @apply font-mono bg-slate-50 px-1.5 rounded }
+
+    /* numbered pill style for question lists (no trailing “)”) */
+    .q { display:flex; align-items:flex-start; gap:0.5rem; }
+    .pill{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:22px; height:22px; border-radius:9999px;
+      background:#f1f5f9; border:1px solid #e2e8f0;
+      font-size:12px; line-height:1; font-weight:600; color:#334155;
+      flex: 0 0 22px;
+    }
+
+    /* compact bullets */
+    ul.tight > li { margin: .25rem 0; }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+  <div class="max-w-[1100px] mx-auto p-6 md:p-8">
+
+    <!-- Header -->
+    <div class="flex items-start justify-between gap-6">
+      <div>
+        <h1 class="text-[40px] leading-tight font-semibold tracking-tight">5-Pillar Profit Snapshot (Lite)</h1>
+        <p class="text-[13.5px] text-slate-500">
+          Framework • Foundations • Systems • Numbers (Deep Dive) • Strategy
+        </p>
+      </div>
+      <button id="btnPng" class="btn" title="Download PNG">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+        </svg>
+        PNG
+      </button>
+    </div>
+
+    <!-- Canvas -->
+    <div id="capture" class="mt-5 rounded-2xl bg-white/60 backdrop-blur-sm border border-slate-200 p-5 md:p-6">
+
+      <!-- Context ribbon -->
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 mb-5">
+        <div class="text-[15px]">
+          <b>{Takeaway}</b> — <b>5-Pillar Profit Snapshot (free)</b>
+        </div>
+        <div class="text-[13px] text-slate-600">
+          Area: <span class="mono">{Street/Neighbourhood}</span> • Platform: <span class="mono">{Foodhub/Flipdish/FoodX/...}</span>
+        </div>
+      </div>
+
+      <!-- FRAMEWORK -->
+      <section class="rounded-xl border border-emerald-200 bg-white p-5 shadow-card mb-4">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200 text-[18px]">🧭</span>
+          <h2 class="text-[22px] font-semibold tracking-tight text-emerald-700">Framework — the game as it is</h2>
+        </div>
+
+        <div class="mt-4">
+          <svg viewBox="0 0 900 430" class="w-full h-[350px] md:h-[390px]">
+            <!-- 3 big boxes -->
+            <rect x="10" y="20"  width="880" height="80" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-opacity=".5"/>
+            <rect x="10" y="140" width="880" height="180" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+            <rect x="10" y="340" width="880" height="80" rx="12" fill="#fef2f2" stroke="#fecdd3"/>
+
+            <!-- Labels -->
+            <text x="30" y="48" font-size="13" fill="#065f46" font-weight="700">Suppliers / Providers (incl. rent)</text>
+            <text x="30" y="168" font-size="13" fill="#334155" font-weight="700">Players</text>
+            <text x="30" y="368" font-size="13" fill="#9f1239" font-weight="700">Consumers</text>
+
+            <!-- Supplier chips -->
+            <g>
+              <rect x="210" y="64" width="140" height="28" rx="8" fill="#fff" stroke="#10b981"/>
+              <text x="280" y="82" text-anchor="middle" font-size="12">Food Suppliers</text>
+              <rect x="360" y="64" width="160" height="28" rx="8" fill="#fff" stroke="#10b981"/>
+              <text x="440" y="82" text-anchor="middle" font-size="12">Packaging & Utilities</text>
+              <rect x="540" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/>
+              <text x="600" y="82" text-anchor="middle" font-size="12">Couriers</text>
+              <rect x="680" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/>
+              <text x="740" y="82" text-anchor="middle" font-size="12">Premises Rent</text>
+            </g>
+
+            <!-- Suppliers -> Players -->
+            <g stroke="#94a3b8" stroke-width="1.8" marker-end="url(#fw-arrow)">
+              <line x1="450" y1="100" x2="450" y2="140"/>
+            </g>
+
+            <!-- Player cards -->
+            <g>
+              <rect x="130" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#22c55e"/>
+              <text x="230" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Your takeaway</text>
+              <text x="230" y="222" text-anchor="middle" font-size="11" fill="#475569">Independent</text>
+
+              <rect x="360" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
+              <text x="460" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Other takeaways</text>
+              <text x="460" y="222" text-anchor="middle" font-size="11" fill="#475569">Like-for-like independents</text>
+
+              <rect x="590" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
+              <text x="690" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Dark kitchens</text>
+              <text x="690" y="222" text-anchor="middle" font-size="11" fill="#475569">App-only • lower overheads</text>
+            </g>
+
+            <!-- GREEN dotted ∩ -->
+            <g stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6">
+              <line x1="230" y1="236" x2="230" y2="260"/>
+              <line x1="460" y1="236" x2="460" y2="260"/>
+              <line x1="230" y1="260" x2="460" y2="260"/>
+            </g>
+
+            <!-- BLUE dotted ∩ + Apps pill -->
+            <g stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6">
+              <line x1="690" y1="236" x2="690" y2="300"/>
+              <line x1="345" y1="260" x2="345" y2="300"/>
+              <line x1="345" y1="300" x2="690" y2="300"/>
+            </g>
+            <g>
+              <rect x="430" y="282" width="175" height="44" rx="10" fill="#e0f2fe" stroke="#38bdf8"/>
+              <text x="517.5" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">Apps</text>
+              <text x="517.5" y="316" text-anchor="middle" font-size="10.5" fill="#0369a1">Fees ~30%</text>
+            </g>
+
+            <!-- Consumers -->
+            <rect x="140" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#22c55e"/>
+            <text x="220" y="384" text-anchor="middle" font-size="12" fill="#166534">Direct (own site / phone)</text>
+
+            <rect x="340" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#fb7185"/>
+            <text x="420" y="384" text-anchor="middle" font-size="12" fill="#9f1239">Indirect (via apps)</text>
+
+            <!-- Arrows (framework) -->
+            <g stroke="#22c55e" stroke-width="2" marker-end="url(#fw-arrow)">
+              <line x1="220" y1="360" x2="345" y2="260"/>
+            </g>
+            <g stroke="#38bdf8" stroke-width="2" marker-end="url(#fw-arrow)">
+              <line x1="420" y1="360" x2="517.5" y2="326"/>
+            </g>
+
+            <defs>
+              <marker id="fw-arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L6,3 z" fill="#64748b"></path>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- Must-keep bullets -->
+        <ul class="mt-3 space-y-1.5 text-[15px] leading-relaxed tight">
+          <li class="flex gap-2"><span>📉</span><span>Customers are poorer &amp; promo-bombed; convenience wins.</span></li>
+          <li class="flex gap-2"><span>🧾</span><span>Apps <i>rent you your own customers</i>; fees ~30% plus card costs.</span></li>
+          <li class="flex gap-2"><span>🔀</span><span>Direct goes to grouped takeaways (green flat); indirect goes to Apps (arrow to bottom of box). Dark kitchens are app-only.</span></li>
+        </ul>
+
+        <div class="mt-3 text-[13.5px] text-slate-600">
+          <span class="mono">Foundations</span> + <span class="mono">Systems</span> ⇒ <span class="mono">Numbers</span> ⇒ <span class="mono">Strategy</span>
+        </div>
+      </section>
+
+      <!-- MID ROW: Foundations • Systems -->
+      <div class="grid md:grid-cols-2 gap-5">
+
+        <!-- FOUNDATIONS -->
+        <section class="rounded-xl border border-amber-200 bg-white p-5 shadow-card">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 ring-1 ring-amber-200 text-[18px]">🧱</span>
+            <h2 class="text-[22px] font-semibold tracking-tight text-amber-700">Foundations</h2>
+          </div>
+          <p class="text-[13.5px] text-slate-600 mt-0.5">Team • Quality • Service</p>
+
+          <div class="mt-3 space-y-2">
+            <div class="q"><span class="pill">1</span><label>Are you <b>fully staffed</b> for a busy night (yes/no)? If no, what’s missing?</label></div>
+            <div class="q"><span class="pill">2</span><label>Do you have <b>backups</b> for chef / front / courier issues (yes/no)?</label></div>
+            <div class="q"><span class="pill">3</span><label><b>Single point of failure</b> that can stop service (name it or “none”).</label></div>
+            <div class="q"><span class="pill">4</span><label>Can key staff <b>cover multiple roles</b> in a pinch (yes/no)?</label></div>
+            <div class="q"><span class="pill">5</span><label>Do you <b>feel safe</b> delivering consistent quality at peak (yes/no)?</label></div>
+            <div class="q"><span class="pill">6</span><label><b>Monthly salaries</b> (incl. NI/tax, £):</label></div>
+            <div class="q"><span class="pill">7</span><label><b>Rent/lease &amp; premises costs</b> per month (incl. service charges, £):</label></div>
+            <div class="q"><span class="pill">8</span><label><b>Rough monthly supplier spend</b> (food, packaging, utilities, couriers, £):</label></div>
+          </div>
+        </section>
+
+        <!-- SYSTEMS -->
+        <section class="rounded-xl border border-sky-200 bg-white p-5 shadow-card">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 ring-1 ring-sky-200 text-[18px]">🧩</span>
+            <h2 class="text-[22px] font-semibold tracking-tight text-sky-700">Systems</h2>
+          </div>
+          <p class="text-[13.5px] text-slate-600 mt-0.5">Data access • Stack fit • Fees &amp; contracts • Reviews</p>
+
+          <div class="mt-3 space-y-2">
+            <div class="q"><span class="pill">1</span><label><b>POS</b> in place (name) + <b>card machine</b> (name)?</label></div>
+            <div class="q"><span class="pill">2</span><label><b>Web ordering</b> live (yes/no)? Which platform?</label></div>
+            <div class="q"><span class="pill">3</span><label>Which <b>delivery apps</b> do you use?</label></div>
+            <div class="q"><span class="pill">4</span><label>Can you <b>export 90-day data</b> by channel (yes/no)?</label></div>
+            <div class="q"><span class="pill">5</span><label>Do systems <b>integrate</b> (POS↔web↔courier) (yes/no)? Any double entry?</label></div>
+            <div class="q"><span class="pill">6</span><label>Are you <b>using data for marketing</b> (reviews/CRM/win-backs) (yes/no)?</label></div>
+            <div class="q"><span class="pill">7</span><label><b>Rough fees</b> you pay now (card % , app %):</label></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- NUMBERS -->
+      <section class="rounded-xl border border-rose-200 bg-white p-5 shadow-card mt-5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 ring-1 ring-rose-200 text-[18px]">📊</span>
+          <h2 class="text-[22px] font-semibold tracking-tight text-rose-700">Numbers (Deep Dive)</h2>
+        </div>
+        <p class="text-[13.5px] text-slate-500 mt-1">Use rough figures. We’ll translate to margin & market-share levers.</p>
+
+        <ul class="mt-3 space-y-1.5 text-[15px] leading-relaxed tight">
+          <li>Card % × card share → monthly card cost.</li>
+          <li>App mix × app fee → commission we can reduce by shifting 10–20% to direct.</li>
+          <li>Turnover vs. salaries / rent / suppliers → quick % ratios.</li>
+        </ul>
+
+        <!-- Quick inputs (Orders/month instead of /day) -->
+        <div class="mt-3 grid md:grid-cols-6 gap-3">
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">Orders / month</div>
+            <input id="inOrders" type="number" min="0" step="1" class="ibox" value="1800" />
+          </label>
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">AOV (£)</div>
+            <input id="inAov" type="number" min="0" step="0.1" class="ibox" value="16" />
+          </label>
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">App mix (%)</div>
+            <input id="inMix" type="number" min="0" max="100" step="1" class="ibox" value="55" />
+          </label>
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">App fee (%)</div>
+            <input id="inAppFee" type="number" min="0" max="35" step="0.5" class="ibox" value="12" />
+          </label>
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">Card share (%)</div>
+            <input id="inCardShare" type="number" min="0" max="100" step="1" class="ibox" value="80" />
+          </label>
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">Card fee (%)</div>
+            <input id="inCard" type="number" min="0" max="5" step="0.1" class="ibox" value="2" />
+          </label>
+        </div>
+
+        <div class="mt-3 grid md:grid-cols-3 gap-3">
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">Salaries / month (£)</div>
+            <input id="inSalaries" type="number" min="0" step="100" class="ibox" value="12000" />
+          </label>
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">Rent/lease / month (£)</div>
+            <input id="inRent" type="number" min="0" step="100" class="ibox" value="3500" />
+          </label>
+          <label class="text-[13px]">
+            <div class="mb-1 text-slate-600">Supplier spend / month (£)</div>
+            <input id="inSuppliers" type="number" min="0" step="100" class="ibox" value="18000" />
+          </label>
+        </div>
+
+        <ul class="mt-3 space-y-1.5 text-[15px] leading-relaxed">
+          <li>Monthly turnover ≈ <b id="outRev">£—</b></li>
+          <li>App revenue ≈ <span id="outAppRev" class="mono">£—</span> • Direct revenue ≈ <span id="outDirRev" class="mono">£—</span></li>
+          <li>App commission ≈ <span id="outComm" class="mono">£—</span> • Card cost ≈ <span id="outCards" class="mono">£—</span></li>
+          <li>Salaries ≈ <span id="outSal" class="mono">£—</span> (<span id="outSalPct">—%</span>) • Rent ≈ <span id="outRent" class="mono">£—</span> (<span id="outRentPct">—%</span>) • Suppliers ≈ <span id="outSupp" class="mono">£—</span> (<span id="outSuppPct">—%</span>)</li>
+        </ul>
+
+        <div class="mt-3 text-[13.5px] text-slate-600">
+          We’ll convert this into a margin map + market-share plays.
+        </div>
+      </section>
+
+      <!-- STRATEGY -->
+      <section class="rounded-xl border border-violet-200 bg-white p-5 shadow-card mt-5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-violet-50 ring-1 ring-violet-200 text-[18px]">🚀</span>
+          <h2 class="text-[22px] font-semibold tracking-tight text-violet-700">Strategy</h2>
+        </div>
+        <p class="text-[13.5px] text-slate-500 mt-1">Prioritise the next small moves (hypotheses to test)</p>
+
+        <div class="grid md:grid-cols-3 gap-4 mt-3">
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-[13px] font-semibold text-slate-700">Mobile on-ramp</div>
+            <ul class="mt-1 space-y-1.5 text-[15px] leading-relaxed tight">
+              <li class="flex gap-2"><span>📱</span><span>CTA above the fold; fee notes after address entry.</span></li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-[13px] font-semibold text-slate-700">Data capture</div>
+            <ul class="mt-1 space-y-1.5 text-[15px] leading-relaxed tight">
+              <li class="flex gap-2"><span>🗂️</span><span>Clean phone/email capture on direct checkout; opt-ins on.</span></li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3">
+            <div class="text-[13px] font-semibold text-slate-700">Menu &amp; price sanity</div>
+            <ul class="mt-1 space-y-1.5 text-[15px] leading-relaxed tight">
+              <li class="flex gap-2"><span>🧺</span><span>Remove loss-makers; add bundles/thresholds to lift AOV.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-3 grid md:grid-cols-2 gap-3">
+          <div class="rounded-lg border border-slate-200 p-3 text-[14.5px]">
+            <div class="font-semibold mb-1">What “good” could look like (90-day)</div>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>+10–15% repeat orders</li>
+              <li>Shift 10–20% app orders to direct</li>
+              <li>Est. monthly margin recovered: <b id="outImpact">£— to £—</b></li>
+            </ul>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-3 text-[14.5px]">
+            <div class="font-semibold mb-1">Prioritise</div>
+            1) Low-lift, high-ROI (on-ramp, capture, price bands) → 2) 30–60-day plays (win-backs, bundles) →
+            3) Longer-term (SEO, reviews cadence). Track repeat &amp; AOV monthly.
+          </div>
+        </div>
+      </section>
+
+      <!-- NEXT STEPS -->
+      <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-card mt-5">
+        <h3 class="text-[18px] font-semibold tracking-tight">Next steps</h3>
+        <div class="mt-1 text-[14.5px]">
+          Book a <b>free 30-min discovery</b>. I’ll tailor this Lite to your numbers and send a
+          <b>48-hour snapshot</b>. If helpful, proceed to the
+          <b>Full Diagnostic (£200, 5–7 days)</b> for a sequenced implementation roadmap (implementation optional).
+        </div>
+      </section>
+
+      <!-- Advisory + footer -->
+      <div class="mt-4 rounded-lg border border-slate-200 p-3 text-[13.5px]">
+        <div class="font-semibold mb-1">Advisory scope</div>
+        Staffing schedules & final pricing choices remain your decision. I surface risks, quantify impact, and provide data-backed recommendations; you retain operational control.
+      </div>
+      <div class="mt-3 text-[13.5px] text-slate-600">
+        Free 30-min discovery → 48-hour tailored snapshot • Optional <b>£200 Full Diagnostic</b>.
+      </div>
+    </div>
+  </div>
+
+  <!-- PNG export + live math -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    const £ = n => '£' + (isFinite(n) ? n.toLocaleString('en-GB', {maximumFractionDigits:0}) : '—');
+
+    function recalc() {
+      const orders   = +document.getElementById('inOrders').value || 0;     // orders/month
+      const aov      = +document.getElementById('inAov').value    || 0;
+      const mixPct   = (+document.getElementById('inMix').value   || 0) / 100; // app %
+      const appFee   = (+document.getElementById('inAppFee').value|| 0) / 100;
+      const cardPct  = (+document.getElementById('inCardShare').value|| 0) / 100; // card share of turnover
+      const cardFee  = (+document.getElementById('inCard').value  || 0) / 100;
+      const salaries = +document.getElementById('inSalaries').value|| 0;
+      const rent     = +document.getElementById('inRent').value    || 0;
+      const suppliers= +document.getElementById('inSuppliers').value|| 0;
+
+      const rev      = orders * aov;                         // monthly turnover (orders/month × AOV)
+      const appRev   = rev * mixPct;
+      const dirRev   = rev - appRev;
+      const comm     = appRev * appFee;                      // app commission
+      const cards    = rev * cardPct * cardFee;              // card volume × fee
+
+      const salPct   = rev > 0 ? (salaries / rev) * 100 : 0;
+      const rentPct  = rev > 0 ? (rent / rev) * 100     : 0;
+      const suppPct  = rev > 0 ? (suppliers / rev) * 100: 0;
+
+      document.getElementById('outRev').textContent     = £(rev);
+      document.getElementById('outAppRev').textContent  = £(appRev);
+      document.getElementById('outDirRev').textContent  = £(dirRev);
+      document.getElementById('outComm').textContent    = £(comm);
+      document.getElementById('outCards').textContent   = £(cards);
+      document.getElementById('outSal').textContent     = £(salaries);
+      document.getElementById('outRent').textContent    = £(rent);
+      document.getElementById('outSupp').textContent    = £(suppliers);
+      document.getElementById('outSalPct').textContent  = isFinite(salPct) ? salPct.toFixed(1) + '%' : '—';
+      document.getElementById('outRentPct').textContent = isFinite(rentPct)? rentPct.toFixed(1) + '%' : '—';
+      document.getElementById('outSuppPct').textContent = isFinite(suppPct)? suppPct.toFixed(1) + '%' : '—';
+
+      // margin recovered if 10–20% of app orders go direct (no commission)
+      const low  = appRev * 0.10 * appFee;
+      const high = appRev * 0.20 * appFee;
+      const outImpact = document.getElementById('outImpact');
+      if (outImpact) outImpact.textContent = `${£(low)} to ${£(high)}`;
+    }
+
+    ['inOrders','inAov','inMix','inAppFee','inCardShare','inCard','inSalaries','inRent','inSuppliers']
+      .forEach(id => document.getElementById(id).addEventListener('input', recalc));
+
+    recalc();
+
+    document.getElementById('btnPng').onclick = async () => {
+      const node = document.getElementById('capture');
+      const canvas = await html2canvas(node, { backgroundColor:'#eef2f7', scale:2 });
+      const a = document.createElement('a');
+      a.download = 'profit-snapshot-lite.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    };
+  </script>
+</body>
+</html>

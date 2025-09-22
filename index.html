@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>5-Pillar Profit Snapshot (Lite)</title>
+
+  <!-- Inter + Tailwind (CDN) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body { font-family: Inter, ui-sans-serif, system-ui }
+
+    /* Chip checkboxes (visual ON/OFF without JS) */
+    .chipbox input { display:none }
+    .chipbox label {
+      display:inline-flex; align-items:center; gap:.4rem;
+      padding:.45rem .75rem; border-radius:.6rem;
+      border:1px solid #cbd5e1; background:#fff; color:#334155;
+      font-size:13.5px; font-weight:600; cursor:pointer; user-select:none;
+    }
+    .chipbox input:checked + label {
+      background:#ecfdf5; border-color:#a7f3d0; color:#065f46;
+    }
+
+    /* Dials */
+    .dial { width:126px; height:126px; border-radius:9999px; position:relative;
+      background:conic-gradient(#22c55e var(--p,0%), #e5e7eb 0%); }
+    .dial::after { content:""; position:absolute; inset:12px; border-radius:9999px; background:white; box-shadow:inset 0 0 0 1px #e5e7eb; }
+    .dial > .val { position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size:18px; color:#0f172a }
+    .dial > .lbl { position:absolute; left:0; right:0; bottom:-26px; text-align:center; font-size:12.5px; color:#475569 }
+
+    .badge { font-size:11.5px; padding:2px 6px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800">
+  <div class="max-w-[1100px] mx-auto p-6 md:p-8">
+
+    <!-- Header -->
+    <div class="flex items-start justify-between gap-6">
+      <div>
+        <h1 class="text-[40px] leading-tight font-semibold tracking-tight">5-Pillar Profit Snapshot (Lite)</h1>
+        <p class="text-[13.5px] text-slate-500">Framework • Foundations • Systems • Numbers (Deep Dive) • Strategy</p>
+      </div>
+      <button id="btnPng" class="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg text-white bg-slate-800 hover:bg-slate-900" title="Download PNG">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+        PNG
+      </button>
+    </div>
+
+    <!-- Canvas -->
+    <div id="capture" class="mt-6 rounded-2xl bg-white/70 backdrop-blur-sm border border-slate-200 p-6 md:p-7">
+
+      <!-- Context ribbon -->
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 mb-6">
+        <div class="text-[15px]"><b>{Takeaway}</b> — <b>5-Pillar Profit Snapshot (free)</b></div>
+        <div class="text-[13px] text-slate-600">
+          Area: <span class="mono bg-slate-50 px-1.5 rounded">{Street/Neighbourhood}</span> • Platform: <span class="mono bg-slate-50 px-1.5 rounded">{Foodhub/Flipdish/FoodX/...}</span>
+        </div>
+      </div>
+
+      <!-- FRAMEWORK -->
+      <section class="rounded-xl border border-emerald-200 bg-white p-5 shadow-sm mb-5">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200 text-[18px]">🧭</span>
+          <h2 class="text-[22px] font-semibold tracking-tight text-emerald-700">Framework — the game as it is</h2>
+        </div>
+
+        <div class="mt-4">
+          <svg viewBox="0 0 900 430" class="w-full h-[350px] md:h-[390px]">
+            <rect x="10" y="20"  width="880" height="80" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-opacity=".5"/>
+            <rect x="10" y="140" width="880" height="180" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+            <rect x="10" y="340" width="880" height="80" rx="12" fill="#fef2f2" stroke="#fecdd3"/>
+
+            <text x="30" y="48" font-size="13" fill="#065f46" font-weight="700">Suppliers / Providers (incl. rent)</text>
+            <text x="30" y="168" font-size="13" fill="#334155" font-weight="700">Players</text>
+            <text x="30" y="368" font-size="13" fill="#9f1239" font-weight="700">Consumers</text>
+
+            <g>
+              <rect x="210" y="64" width="140" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="280" y="82" text-anchor="middle" font-size="12">Food Suppliers</text>
+              <rect x="360" y="64" width="160" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="440" y="82" text-anchor="middle" font-size="12">Packaging & Utilities</text>
+              <rect x="540" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="600" y="82" text-anchor="middle" font-size="12">Couriers</text>
+              <rect x="680" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="740" y="82" text-anchor="middle" font-size="12">Premises Rent</text>
+            </g>
+
+            <g stroke="#94a3b8" stroke-width="1.8" marker-end="url(#fw-arrow)"><line x1="450" y1="100" x2="450" y2="140"/></g>
+
+            <g>
+              <rect x="130" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#22c55e"/>
+              <text x="230" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Your takeaway</text>
+              <text x="230" y="222" text-anchor="middle" font-size="11" fill="#475569">Independent</text>
+
+              <rect x="360" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
+              <text x="460" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Other takeaways</text>
+              <text x="460" y="222" text-anchor="middle" font-size="11" fill="#475569">Like-for-like independents</text>
+
+              <rect x="590" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
+              <text x="690" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Dark kitchens</text>
+              <text x="690" y="222" text-anchor="middle" font-size="11" fill="#475569">App-only • lower overheads</text>
+            </g>
+
+            <g stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6">
+              <line x1="230" y1="236" x2="230" y2="260"/><line x1="460" y1="236" x2="460" y2="260"/><line x1="230" y1="260" x2="460" y2="260"/>
+            </g>
+
+            <g stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6">
+              <line x1="690" y1="236" x2="690" y2="300"/><line x1="345" y1="260" x2="345" y2="300"/><line x1="345" y1="300" x2="690" y2="300"/>
+            </g>
+            <g><rect x="430" y="282" width="175" height="44" rx="10" fill="#e0f2fe" stroke="#38bdf8"/>
+              <text x="517.5" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">Apps</text>
+              <text x="517.5" y="316" text-anchor="middle" font-size="10.5" fill="#0369a1">Fees ~30%</text></g>
+
+            <rect x="140" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#22c55e"/>
+            <text x="220" y="384" text-anchor="middle" font-size="12" fill="#166534">Direct (own site / phone)</text>
+
+            <rect x="340" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#fb7185"/>
+            <text x="420" y="384" text-anchor="middle" font-size="12" fill="#9f1239">Indirect (via apps)</text>
+
+            <g stroke="#22c55e" stroke-width="2" marker-end="url(#fw-arrow)"><line x1="220" y1="360" x2="345" y2="260"/></g>
+            <g stroke="#38bdf8" stroke-width="2" marker-end="url(#fw-arrow)"><line x1="420" y1="360" x2="517.5" y2="326"/></g>
+
+            <defs><marker id="fw-arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill="#64748b"></path></marker></defs>
+          </svg>
+        </div>
+
+        <ul class="mt-3 space-y-1.5 text-[15px] leading-relaxed">
+          <li class="flex gap-2"><span>📉</span><span>Customers are poorer &amp; promo-bombed; convenience wins.</span></li>
+          <li class="flex gap-2"><span>🧾</span><span>Apps <i>rent you your own customers</i>; fees ~30% plus card costs.</span></li>
+          <li class="flex gap-2"><span>🔀</span><span>Direct goes to grouped takeaways (green flat); indirect goes to Apps (arrow to bottom of box). Dark kitchens are app-only.</span></li>
+        </ul>
+
+        <div class="mt-3 text-[13.5px] text-slate-600">
+          <span class="mono bg-slate-50 px-1.5 rounded">Foundations</span> +
+          <span class="mono bg-slate-50 px-1.5 rounded">Systems</span> ⇒
+          <span class="mono bg-slate-50 px-1.5 rounded">Numbers</span> ⇒
+          <span class="mono bg-slate-50 px-1.5 rounded">Strategy</span>
+        </div>
+      </section>
+
+      <!-- FOUNDATIONS (toggles only) -->
+      <section class="rounded-xl border border-amber-200 bg-white p-6 shadow-sm mb-4">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-2"><span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 ring-1 ring-amber-200 text-[18px]">🧱</span>
+            <h2 class="text-[20px] font-semibold tracking-tight text-amber-700">Foundations — Win tonight</h2></div>
+          <span id="relLock" class="badge hidden bg-rose-50 text-rose-700 border border-rose-200">🔒 BLOCKED</span>
+        </div>
+        <p class="text-[13.5px] text-slate-600">Flip what’s true — no numbers here.</p>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <div class="chipbox"><input id="f-staffed" type="checkbox"><label for="f-staffed">Staffed</label></div>
+          <div class="chipbox"><input id="f-backups" type="checkbox"><label for="f-backups">Backups</label></div>
+          <div class="chipbox"><input id="f-spof" type="checkbox"><label for="f-spof">SPOF-free</label></div>
+          <div class="chipbox"><input id="f-multi" type="checkbox"><label for="f-multi">Multi-role</label></div>
+          <div class="chipbox"><input id="f-peak" type="checkbox"><label for="f-peak">Peak QC</label></div>
+        </div>
+
+        <div class="mt-6 flex items-center gap-5">
+          <div class="dial" id="dialRel" style="--p:0%"><div class="val" id="dialRelVal">0%</div><div class="lbl">Reliability</div></div>
+          <div class="text-[13.5px] text-slate-600">
+            <div><span id="relCount" class="font-semibold text-slate-800">0/5</span> in place</div>
+            <div class="mt-1 max-w-[560px]">Reliability earns repeat orders. It lets you scale price or volume without breaking quality.</div>
+          </div>
+        </div>
+
+        <button id="btnRecalc1" class="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 text-[13.5px] bg-white hover:bg-slate-50">↻ Recalculate</button>
+      </section>
+
+      <!-- SYSTEMS (toggles only) -->
+      <section class="rounded-xl border border-sky-200 bg-white p-6 shadow-sm mb-6">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-2"><span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 ring-1 ring-sky-200 text-[18px]">🧩</span>
+            <h2 class="text-[20px] font-semibold tracking-tight text-sky-700">Systems — Win repeat &amp; switch</h2></div>
+          <span id="dataLock" class="badge hidden bg-rose-50 text-rose-700 border border-rose-200">🔒 BLOCKED</span>
+        </div>
+        <p class="text-[13.5px] text-slate-600">Flip what’s true — data/stack only.</p>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <div class="chipbox"><input id="s-pos" type="checkbox"><label for="s-pos">POS</label></div>
+          <div class="chipbox"><input id="s-web" type="checkbox"><label for="s-web">Web ordering</label></div>
+          <div class="chipbox"><input id="s-exp" type="checkbox"><label for="s-exp">90-day exports</label></div>
+          <div class="chipbox"><input id="s-int" type="checkbox"><label for="s-int">Integrations</label></div>
+          <div class="chipbox"><input id="s-crm" type="checkbox"><label for="s-crm">CRM/Reviews</label></div>
+        </div>
+
+        <div class="mt-6 flex items-center gap-5">
+          <div class="dial" id="dialData" style="--p:0%"><div class="val" id="dialDataVal">0%</div><div class="lbl">Data-readiness</div></div>
+          <div class="text-[13.5px] text-slate-600">
+            <div><span id="dataCount" class="font-semibold text-slate-800">0/5</span> in place</div>
+            <div class="mt-1 max-w-[560px]">Data + low friction keep customers and shift share from apps to direct.</div>
+          </div>
+        </div>
+
+        <button id="btnRecalc2" class="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 text-[13.5px] bg-white hover:bg-slate-50">↻ Recalculate</button>
+      </section>
+
+      <!-- Insight -->
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 mb-6 text-[14.5px]">
+        <span class="font-semibold text-slate-700">Insight → </span>
+        <span id="insight">Flip the switches above and enter rough numbers below to see your next best move.</span>
+      </div>
+
+      <!-- NUMBERS (all money here) -->
+      <section class="rounded-xl border border-rose-200 bg-white p-6 shadow-sm">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 ring-1 ring-rose-200 text-[18px]">📊</span>
+          <h2 class="text-[22px] font-semibold tracking-tight text-rose-700">Numbers (Deep Dive)</h2>
+        </div>
+        <p class="text-[13.5px] text-slate-600 mt-1">Enter rough figures — ballpark is fine. These drive the £ outputs and Strategy order.</p>
+
+        <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">Orders / month</div><input id="inOrders" type="number" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="1800"/></label>
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">AOV (£)</div><input id="inAov" type="number" min="0" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="16"/></label>
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">App mix (%)</div><input id="inMix" type="number" min="0" max="100" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="55"/></label>
+        </div>
+        <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">App fee (%)</div><input id="inAppFee" type="number" min="0" max="35" step="0.5" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="12"/></label>
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">Card share (%)</div><input id="inCardShare" type="number" min="0" max="100" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="80"/></label>
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">Card fee (%)</div><input id="inCard" type="number" min="0" max="5" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="2"/></label>
+        </div>
+        <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">Salaries / month (£)</div><input id="inSalaries" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="12000"/></label>
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">Rent / month (£)</div><input id="inRent" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="3500"/></label>
+          <label class="text-[13px]"><div class="mb-1 text-slate-700">Suppliers / month (£)</div><input id="inSuppliers" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="18000"/></label>
+        </div>
+
+        <button id="btnRecalc3" class="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 text-[13.5px] bg-white hover:bg-slate-50">↻ Recalculate</button>
+
+        <ul class="mt-5 space-y-1.5 text-[15px] leading-relaxed">
+          <li>Monthly turnover ≈ <b id="outRev">£—</b></li>
+          <li>App revenue ≈ <span id="outAppRev" class="mono bg-slate-50 px-1.5 rounded">£—</span> • Direct revenue ≈ <span id="outDirRev" class="mono bg-slate-50 px-1.5 rounded">£—</span></li>
+          <li>App commission ≈ <span id="outComm" class="mono bg-slate-50 px-1.5 rounded">£—</span> • Card cost ≈ <span id="outCards" class="mono bg-slate-50 px-1.5 rounded">£—</span></li>
+          <li>Salaries ≈ <span id="outSal" class="mono bg-slate-50 px-1.5 rounded">£—</span> (<span id="outSalPct">—%</span>) • Rent ≈ <span id="outRent" class="mono bg-slate-50 px-1.5 rounded">£—</span> (<span id="outRentPct">—%</span>) • Suppliers ≈ <span id="outSupp" class="mono bg-slate-50 px-1.5 rounded">£—</span> (<span id="outSuppPct">—%</span>)</li>
+        </ul>
+      </section>
+
+      <!-- STRATEGY -->
+      <section class="rounded-xl border border-violet-200 bg-white p-6 shadow-sm mt-6">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-violet-50 ring-1 ring-violet-200 text-[18px]">🚀</span>
+          <h2 class="text-[22px] font-semibold tracking-tight text-violet-700">Strategy — Next best moves</h2>
+        </div>
+        <p class="text-[13.5px] text-slate-600 mt-1">Ordered by blockers first, then biggest £ leaks.</p>
+        <div id="strategyList" class="mt-4 grid md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- Footer -->
+      <div class="mt-5 rounded-lg border border-slate-200 p-3 text-[13.5px]">
+        <div class="font-semibold mb-1">Advisory scope</div>
+        Staffing schedules & final pricing choices remain your decision. I surface risks, quantify impact, and provide data-backed recommendations; you retain operational control.
+      </div>
+      <div class="mt-3 text-[13.5px] text-slate-600">Free 30-min discovery → 48-hour tailored snapshot • Optional <b>£200 Full Diagnostic</b>.</div>
+    </div>
+  </div>
+
+  <!-- PNG export + logic -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    const toGBP = n => '£' + (isFinite(n) ? n.toLocaleString('en-GB', { maximumFractionDigits: 0 }) : '—');
+
+    /* ---------- Readiness (from checkboxes) ---------- */
+    function readiness() {
+      const g = id => document.getElementById(id).checked;
+
+      // Foundations
+      const staffed = g('f-staffed'), backups=g('f-backups'), spof=g('f-spof'), multi=g('f-multi'), peak=g('f-peak');
+      let fScore = (staffed?1:0)+(backups?1:0)+(spof?1.5:0)+(multi?1:0)+(peak?1.5:0);
+      let fPct = Math.round((fScore/6)*100);
+      if (!staffed) fPct = Math.min(fPct,60);
+      const relBlocked = !(spof && peak);
+      const relCount = (staffed?1:0)+(backups?1:0)+(spof?1:0)+(multi?1:0)+(peak?1:0);
+
+      // Systems
+      const pos=g('s-pos'), web=g('s-web'), exp=g('s-exp'), intr=g('s-int'), crm=g('s-crm');
+      let sScore = (pos?1:0)+(web?1:0)+(exp?1.5:0)+(intr?1.5:0)+(crm?1:0);
+      let sPct = Math.round((sScore/6)*100);
+      if (!web) sPct = Math.min(sPct,60);
+      const dataBlocked = !(exp && intr);
+      const dataCount = (pos?1:0)+(web?1:0)+(exp?1:0)+(intr?1:0)+(crm?1:0);
+
+      return { fPct, sPct, relBlocked, dataBlocked, relCount, dataCount, toggles:{staffed,backups,spof, multi, peak, pos, web, exp, intr, crm} };
+    }
+
+    function renderReadiness({ fPct, sPct, relBlocked, dataBlocked, relCount, dataCount }){
+      document.getElementById('dialRel').style.setProperty('--p', fPct + '%');
+      document.getElementById('dialRelVal').textContent = fPct + '%';
+      document.getElementById('relCount').textContent = `${relCount}/5`;
+      document.getElementById('relLock').classList.toggle('hidden', !relBlocked);
+
+      document.getElementById('dialData').style.setProperty('--p', sPct + '%');
+      document.getElementById('dialDataVal').textContent = sPct + '%';
+      document.getElementById('dataCount').textContent = `${dataCount}/5`;
+      document.getElementById('dataLock').classList.toggle('hidden', !dataBlocked);
+    }
+
+    /* ---------- Numbers ---------- */
+    function computeNumbers(){
+      const val = id => +document.getElementById(id).value || 0;
+      const orders=val('inOrders'), aov=val('inAov'), mixPct=val('inMix')/100, appFee=val('inAppFee')/100,
+            cardPct=val('inCardShare')/100, cardFee=val('inCard')/100, salaries=val('inSalaries'),
+            rent=val('inRent'), suppliers=val('inSuppliers');
+
+      const rev=orders*aov, appRev=rev*mixPct, dirRev=rev-appRev, comm=appRev*appFee, cards=rev*cardPct*cardFee;
+      const salPct = rev>0 ? (salaries/rev)*100 : 0, rentPct = rev>0 ? (rent/rev)*100 : 0, suppPct = rev>0 ? (suppliers/rev)*100 : 0;
+
+      return {orders,aov,mixPct,appFee,cardPct,cardFee,salaries,rent,suppliers, rev,appRev,dirRev,comm,cards,salPct,rentPct,suppPct};
+    }
+    function renderNumbers(n){
+      document.getElementById('outRev').textContent    = toGBP(n.rev);
+      document.getElementById('outAppRev').textContent = toGBP(n.appRev);
+      document.getElementById('outDirRev').textContent = toGBP(n.dirRev);
+      document.getElementById('outComm').textContent   = toGBP(n.comm);
+      document.getElementById('outCards').textContent  = toGBP(n.cards);
+      document.getElementById('outSal').textContent    = toGBP(n.salaries);
+      document.getElementById('outRent').textContent   = toGBP(n.rent);
+      document.getElementById('outSupp').textContent   = toGBP(n.suppliers);
+      document.getElementById('outSalPct').textContent  = isFinite(n.salPct)? n.salPct.toFixed(1) + '%' : '—';
+      document.getElementById('outRentPct').textContent = isFinite(n.rentPct)? n.rentPct.toFixed(1) + '%' : '—';
+      document.getElementById('outSuppPct').textContent = isFinite(n.suppPct)? n.suppPct.toFixed(1) + '%' : '—';
+    }
+
+    /* ---------- Insight + Strategy ---------- */
+    function buildInsightAndStrategy(R, n){
+      const low = n.appRev * 0.10 * n.appFee, high = n.appRev * 0.20 * n.appFee;
+      const moneyHint = (n.appRev > 0 && n.appFee > 0) ? `; shifting 10–20% from apps could recover ${toGBP(low)}–${toGBP(high)}/mo` : '';
+
+      let insight;
+      if (R.relBlocked && R.dataBlocked) {
+        insight = `Start with foundations (SPOF + Peak QC), then enable 90-day exports & integrations${moneyHint}.`;
+      } else if (R.relBlocked) {
+        insight = `Reliability is blocked — fix SPOF and Peak QC before “growth” plays${moneyHint}.`;
+      } else if (R.dataBlocked) {
+        insight = `Data is blocked — turn on exports & integrations to make CRM/win-backs worthwhile${moneyHint}.`;
+      } else if (R.fPct >= 70 && R.sPct < 70) {
+        insight = `Reliable at peak; data is weak — enable exports & integrations and improve web capture${moneyHint}.`;
+      } else if (R.fPct < 70 && R.sPct >= 70) {
+        insight = `Data-ready but fragile — add backups & cross-cover, fix SPOF, lock in quality before scaling.`;
+      } else {
+        insight = `Solid base — focus on switching orders from apps to direct and price/volume plays${moneyHint}.`;
+      }
+      document.getElementById('insight').textContent = insight;
+
+      const items = [];
+      const push = (title, why, weight=1) => items.push({title, why, weight});
+
+      // Foundational blockers/gaps
+      if (R.relBlocked){
+        if (!R.toggles.spof) push('Remove single point of failure','Add cover/SOP so one absence can’t stop service.',4);
+        if (!R.toggles.peak) push('Lock in Peak QC','Prep/hold/pack standards for rush hour.',4);
+      }
+      if (!R.toggles.staffed) push('Close staffing gap','Scheduling + hiring + cross-training to meet peak.',3);
+      if (!R.toggles.backups) push('Add backups','Chef/front/courier contingencies.',2);
+      if (!R.toggles.multi)   push('Cross-train for multi-role','Resilience at peak and sickness cover.',2);
+
+      // Data blockers/gaps
+      if (R.dataBlocked){
+        if (!R.toggles.exp)  push('Enable 90-day exports','You can’t target/measure without data access.',4);
+        if (!R.toggles.intr) push('Connect POS ↔ web ↔ courier','Remove double entry; unified orders.',4);
+      }
+      if (!R.toggles.web) push('Turn on web ordering','Own checkout; build direct habit.',3);
+      if (!R.toggles.pos) push('Stabilise POS','Core transaction spine for reporting.',2);
+      if (!R.toggles.crm) push('Switch on reviews/CRM', R.dataBlocked? 'Queue after exports/integrations.' : 'Keep repeat orders warm.', R.dataBlocked?1:2);
+
+      // Money leaks
+      const over = (val, a, b) => val > b ? 'critical' : (val > a ? 'caution' : 'ok');
+      const salFlag  = over(n.salPct, 26, 30), rentFlag = over(n.rentPct, 10, 12), suppFlag = over(n.suppPct, 35, 38);
+      const appHeavy = (n.mixPct > 0.5 && n.appFee >= 0.12);
+      const cardHeavy= (n.cardPct > 0.85 && n.cardFee >= 0.018);
+
+      if (salFlag !== 'ok')  push('Fix staffing cost ratio', `Salaries at ${n.salPct.toFixed(1)}% — tighten rota/cross-train.`, salFlag==='critical'?3:2);
+      if (suppFlag !== 'ok') push('Menu engineering / COGS', `Suppliers at ${n.suppPct.toFixed(1)}% — bundles, bands, portions, waste.`, suppFlag==='critical'?3:2);
+      if (rentFlag !== 'ok') push('Lift volume vs fixed rent', `Rent at ${n.rentPct.toFixed(1)}% — push collection/upsell; extend profitable hours if Reliability ≥70%.`, rentFlag==='critical'?2:1);
+      if (appHeavy) {
+        push('Shift 10–20% from apps → direct', `Recover ${toGBP(low)}–${toGBP(high)}/mo via better mobile on-ramp & fee timing.`, 3);
+      }
+      if (cardHeavy) push('Optimise card cost', 'Negotiate rate; reduce needless card retries.', 1);
+
+      // Sort & render top 6
+      items.sort((a,b)=>b.weight-a.weight);
+      const box = document.getElementById('strategyList');
+      box.innerHTML='';
+      items.slice(0,6).forEach(i=>{
+        const d=document.createElement('div');
+        d.className='rounded-lg border border-slate-200 p-3';
+        d.innerHTML=`<div class="text-[14px] font-semibold text-slate-800">${i.title}</div><div class="text-[13.5px] text-slate-600 mt-1">${i.why}</div>`;
+        box.appendChild(d);
+      });
+    }
+
+    /* ---------- Recalc pipeline ---------- */
+    function recalc(){
+      const R = readiness();
+      renderReadiness(R);
+      const n = computeNumbers();
+      renderNumbers(n);
+      buildInsightAndStrategy(R,n);
+    }
+
+    // Auto listeners + manual fallback
+    ['f-staffed','f-backups','f-spof','f-multi','f-peak','s-pos','s-web','s-exp','s-int','s-crm']
+      .forEach(id => document.getElementById(id)?.addEventListener('change', recalc));
+    ['inOrders','inAov','inMix','inAppFee','inCardShare','inCard','inSalaries','inRent','inSuppliers']
+      .forEach(id => document.getElementById(id)?.addEventListener('input', recalc));
+    document.getElementById('btnRecalc1')?.addEventListener('click', recalc);
+    document.getElementById('btnRecalc2')?.addEventListener('click', recalc);
+    document.getElementById('btnRecalc3')?.addEventListener('click', recalc);
+
+    // Initial compute
+    recalc();
+
+    // PNG export
+    document.getElementById('btnPng')?.addEventListener('click', async () => {
+      const node = document.getElementById('capture');
+      const canvas = await html2canvas(node, { backgroundColor:'#eef2f7', scale:2, useCORS:true });
+      const a = document.createElement('a');
+      a.download = 'profit-snapshot-lite.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+  </script>
+</body>
+</html>
