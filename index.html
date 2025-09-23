@@ -34,17 +34,19 @@
       background:#ecfdf5; border-color:#a7f3d0; color:#065f46;
     }
 
-    /* Dials */
-    .dial {
-      width:126px; height:126px; border-radius:9999px; position:relative;
-      background:conic-gradient(#22c55e var(--p,0%), #e5e7eb 0%);
-    }
-    .dial::after { content:""; position:absolute; inset:12px; border-radius:9999px; background:white; box-shadow:inset 0 0 0 1px #e5e7eb; }
-    .dial > .val { position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size:18px; color:#0f172a }
-    .dial > .lbl { position:absolute; left:0; right:0; bottom:-26px; text-align:center; font-size:12.5px; color:#475569 }
+    /* SVG dials */
+    .dial2 { position:relative; width:126px; height:126px }
+    .dial2 svg { display:block; width:126px; height:126px; transform:rotate(-90deg) }
+    .dial2 .dial-bg { stroke:#e5e7eb; stroke-width:12; fill:none }
+    .dial2 .dial-fg { stroke:#22c55e; stroke-width:12; fill:none; stroke-linecap:round }
+    .dial2 .val { position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size:18px; color:#0f172a }
+    .dial2 .lbl { position:absolute; left:0; right:0; bottom:-26px; text-align:center; font-size:12.5px; color:#475569 }
 
     .badge { font-size:11.5px; padding:2px 6px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace }
+
+    /* Inputs — explicit line-height helps html2canvas baseline */
+    input[type="number"], input[type="text"] { line-height: 1.35; }
 
     /* ===== Mobile comfort (iOS + Android) ===== */
     @media (max-width: 640px) {
@@ -59,9 +61,9 @@
         border-radius: .9rem !important;
       }
 
-      .dial { width:148px; height:148px; }
-      .dial::after { inset:14px; }
-      .dial > .val { font-size:19px; }
+      .dial2 { width:148px; height:148px }
+      .dial2 svg { width:148px; height:148px }
+      .dial2 .val { font-size:19px }
     }
   </style>
 </head>
@@ -81,7 +83,7 @@
       </button>
     </div>
 
-    <!-- Canvas -->
+    <!-- Canvas (everything inside is captured for PNG) -->
     <div id="capture" class="mt-6 rounded-2xl bg-white/70 backdrop-blur-sm border border-slate-200 p-5 sm:p-6 md:p-7">
 
       <!-- Context ribbon -->
@@ -101,7 +103,6 @@
           <h2 class="text-[22px] font-semibold tracking-tight text-emerald-700">Framework — the game as it is</h2>
         </div>
 
-        <!-- Mobile-friendly pan for the SVG -->
         <div class="mt-4 -mx-5 sm:mx-0 overflow-x-auto">
           <div class="min-w-[720px] sm:min-w-0">
             <svg viewBox="0 0 900 430" class="w-[900px] sm:w-full h-auto md:h-[390px]">
@@ -184,7 +185,7 @@
           </div>
           <span id="relLock" class="badge hidden bg-rose-50 text-rose-700 border border-rose-200">🔒 BLOCKED</span>
         </div>
-        <p class="text-[13.5px] text-slate-600">Flip what’s true — no numbers here.</p>
+        <p class="text-[13.5px] text-slate-600">Auto-updates as you toggle.</p>
 
         <div class="mt-4 flex flex-wrap gap-2">
           <div class="chipbox"><input id="f-staffed" type="checkbox"><label for="f-staffed">Staffed</label></div>
@@ -195,14 +196,19 @@
         </div>
 
         <div class="mt-6 flex items-center gap-5">
-          <div class="dial" id="dialRel" style="--p:0%"><div class="val" id="dialRelVal">0%</div><div class="lbl">Reliability</div></div>
+          <div id="dialRel" class="dial2">
+            <svg viewBox="0 0 126 126">
+              <circle class="dial-bg" cx="63" cy="63" r="52"></circle>
+              <circle class="dial-fg" cx="63" cy="63" r="52" stroke-dasharray="326.7256359733385" stroke-dashoffset="326.7256359733385"></circle>
+            </svg>
+            <div class="val" id="dialRelVal">0%</div>
+            <div class="lbl">Reliability</div>
+          </div>
           <div class="text-[13.5px] text-slate-600">
             <div><span id="relCount" class="font-semibold text-slate-800">0/5</span> in place</div>
             <div class="mt-1 max-w-[560px]">Reliability earns repeat orders. It lets you scale price or volume without breaking quality.</div>
           </div>
         </div>
-
-        <button id="btnRecalc1" class="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 text-[13.5px] bg-white hover:bg-slate-50">↻ Recalculate</button>
       </section>
 
       <!-- SYSTEMS -->
@@ -214,7 +220,7 @@
           </div>
           <span id="dataLock" class="badge hidden bg-rose-50 text-rose-700 border border-rose-200">🔒 BLOCKED</span>
         </div>
-        <p class="text-[13.5px] text-slate-600">Flip what’s true — data/stack only.</p>
+        <p class="text-[13.5px] text-slate-600">Auto-updates as you toggle.</p>
 
         <div class="mt-4 flex flex-wrap gap-2">
           <div class="chipbox"><input id="s-pos" type="checkbox"><label for="s-pos">POS</label></div>
@@ -225,14 +231,20 @@
         </div>
 
         <div class="mt-6 flex items-center gap-5">
-          <div class="dial" id="dialData" style="--p:0%"><div class="val" id="dialDataVal">0%</div><div class="lbl">Data-readiness</div></div>
+          <div id="dialData" class="dial2">
+            <svg viewBox="0 0 126 126">
+              <circle class="dial-bg" cx="63" cy="63" r="52"></circle>
+              <circle class="dial-fg" cx="63" cy="63" r="52" stroke="#0ea5e9"
+                      stroke-dasharray="326.7256359733385" stroke-dashoffset="326.7256359733385"></circle>
+            </svg>
+            <div class="val" id="dialDataVal">0%</div>
+            <div class="lbl">Data-readiness</div>
+          </div>
           <div class="text-[13.5px] text-slate-600">
             <div><span id="dataCount" class="font-semibold text-slate-800">0/5</span> in place</div>
             <div class="mt-1 max-w-[560px]">Data + low friction keep customers and shift share from apps to direct.</div>
           </div>
         </div>
-
-        <button id="btnRecalc2" class="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 text-[13.5px] bg-white hover:bg-slate-50">↻ Recalculate</button>
       </section>
 
       <!-- Insight -->
@@ -247,7 +259,7 @@
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 ring-1 ring-rose-200 text-[18px]">📊</span>
           <h2 class="text-[22px] font-semibold tracking-tight text-rose-700">Numbers (Deep Dive)</h2>
         </div>
-        <p class="text-[13.5px] text-slate-600 mt-1">Enter rough figures — ballpark is fine. These drive the £ outputs and Strategy order.</p>
+        <p class="text-[13.5px] text-slate-600 mt-1">Auto-updates as you type. Ballpark figures are fine.</p>
 
         <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <label class="text-[13px]"><div class="mb-1 text-slate-700">Orders / month</div><input id="inOrders" type="number" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="1800"/></label>
@@ -264,8 +276,6 @@
           <label class="text-[13px]"><div class="mb-1 text-slate-700">Rent / month (£)</div><input id="inRent" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="3500"/></label>
           <label class="text-[13px]"><div class="mb-1 text-slate-700">Suppliers / month (£)</div><input id="inSuppliers" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="18000"/></label>
         </div>
-
-        <button id="btnRecalc3" class="mt-5 inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 text-[13.5px] bg-white hover:bg-slate-50">↻ Recalculate</button>
 
         <ul class="mt-5 space-y-1.5 text-[15px] leading-relaxed">
           <li>Monthly turnover ≈ <b id="outRev">£—</b></li>
@@ -299,6 +309,19 @@
   <script>
     const toGBP = n => '£' + (isFinite(n) ? n.toLocaleString('en-GB', { maximumFractionDigits: 0 }) : '—');
 
+    /* ---------- SVG dial helper ---------- */
+    const DIAL_CIRC = 2 * Math.PI * 52; // r=52 (matches SVG)
+    function setGauge(rootId, pct, color){
+      const root = document.getElementById(rootId);
+      if (!root) return;
+      const fg = root.querySelector('.dial-fg');
+      if (!fg) return;
+      if (color) fg.style.stroke = color;
+      const clamped = Math.max(0, Math.min(100, pct));
+      fg.style.strokeDasharray  = DIAL_CIRC;
+      fg.style.strokeDashoffset = DIAL_CIRC * (100 - clamped) / 100;
+    }
+
     /* ---------- Readiness (from checkboxes) ---------- */
     function readiness() {
       const g = id => document.getElementById(id).checked;
@@ -319,18 +342,22 @@
       const dataBlocked = !(exp && intr);
       const dataCount = (pos?1:0)+(web?1:0)+(exp?1:0)+(intr?1:0)+(crm?1:0);
 
-      return { fPct, sPct, relBlocked, dataBlocked, relCount, dataCount, toggles:{staffed,backups,spof, multi, peak, pos, web, exp, intr, crm} };
+      return { fPct, sPct, relBlocked, dataBlocked, relCount, dataCount,
+               toggles:{staffed,backups,spof, multi, peak, pos, web, exp, intr, crm} };
     }
 
     function renderReadiness({ fPct, sPct, relBlocked, dataBlocked, relCount, dataCount }){
-      document.getElementById('dialRel').style.setProperty('--p', fPct + '%');
-      document.getElementById('dialRelVal').textContent = fPct + '%';
-      document.getElementById('relCount').textContent = `${relCount}/5`;
+      // SVG rings
+      setGauge('dialRel',  fPct, '#22c55e');
+      setGauge('dialData', sPct, '#0ea5e9');
+
+      // Text + locks
+      document.getElementById('dialRelVal').textContent  = fPct + '%';
+      document.getElementById('relCount').textContent    = `${relCount}/5`;
       document.getElementById('relLock').classList.toggle('hidden', !relBlocked);
 
-      document.getElementById('dialData').style.setProperty('--p', sPct + '%');
       document.getElementById('dialDataVal').textContent = sPct + '%';
-      document.getElementById('dataCount').textContent = `${dataCount}/5`;
+      document.getElementById('dataCount').textContent   = `${dataCount}/5`;
       document.getElementById('dataLock').classList.toggle('hidden', !dataBlocked);
     }
 
@@ -431,27 +458,99 @@
       buildInsightAndStrategy(R,n);
     }
 
-    // Auto listeners + manual fallback
-    ['f-staffed','f-backups','f-spof','f-multi','f-peak','s-pos','s-web','s-exp','s-int','s-crm']
-      .forEach(id => document.getElementById(id)?.addEventListener('change', recalc));
-    ['inOrders','inAov','inMix','inAppFee','inCardShare','inCard','inSalaries','inRent','inSuppliers']
-      .forEach(id => document.getElementById(id)?.addEventListener('input', recalc));
-    document.getElementById('btnRecalc1')?.addEventListener('click', recalc);
-    document.getElementById('btnRecalc2')?.addEventListener('click', recalc);
-    document.getElementById('btnRecalc3')?.addEventListener('click', recalc);
+    // Robust delegated listeners (works for hidden inputs + label clicks)
+    const cap = document.getElementById('capture');
+    cap.addEventListener('change', (e) => {
+      const t = e.target; if (!t) return;
+      if (t.type === 'checkbox' || t.type === 'number' || t.type === 'text') recalc();
+    });
+    cap.addEventListener('input', (e) => {
+      const t = e.target; if (!t) return;
+      if (t.type === 'number' || t.type === 'text') recalc();
+    });
 
     // Initial compute
     recalc();
 
-    // PNG export
-    document.getElementById('btnPng')?.addEventListener('click', async () => {
-      const node = document.getElementById('capture');
-      const canvas = await html2canvas(node, { backgroundColor:'#eef2f7', scale:2, useCORS:true });
+    // PNG export – wait for fonts + mask inputs to avoid text baseline shift
+    document.getElementById('btnPng')?.addEventListener('click', exportPNG);
+
+    async function exportPNG() {
+      const source = document.getElementById('capture');
+
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch {}
+      }
+
+      const clone = source.cloneNode(true);
+
+      // Pair original inputs with their cloned counterparts
+      const origInputs  = source.querySelectorAll('input');
+      const cloneInputs = clone.querySelectorAll('input');
+
+      cloneInputs.forEach((ci, i) => {
+        const oi = origInputs[i];
+        if (!oi) return;
+
+        // Skip checkboxes entirely (prevents “on” text artefacts)
+        if (oi.type === 'checkbox') return;
+        if (oi.type !== 'text' && oi.type !== 'number') return;
+
+        ci.setAttribute('value', oi.value);
+
+        const wrapper = clone.ownerDocument.createElement('div');
+        wrapper.style.position = 'relative';
+        ci.parentNode.insertBefore(wrapper, ci);
+        wrapper.appendChild(ci);
+
+        ci.style.color = 'transparent';
+        ci.style.caretColor = 'transparent';
+
+        const cs = getComputedStyle(oi);
+        const mask = clone.ownerDocument.createElement('span');
+        mask.textContent = oi.value || '';
+        mask.style.position = 'absolute';
+        mask.style.left = '0'; mask.style.top = '0'; mask.style.right = '0'; mask.style.bottom = '0';
+        mask.style.display = 'flex'; mask.style.alignItems = 'center'; mask.style.justifyContent = 'flex-start';
+        mask.style.font = cs.font; mask.style.letterSpacing = cs.letterSpacing; mask.style.padding = cs.padding; mask.style.color = cs.color;
+
+        wrapper.appendChild(mask);
+      });
+
+      // Remove backdrop filters in clone for html2canvas compatibility on mobiles
+      clone.querySelectorAll('[class*="backdrop-blur"]').forEach(el => {
+        el.className = el.className.replace(/backdrop-blur-\S+/g, '');
+      });
+
+      const stage = document.createElement('div');
+      stage.style.position = 'fixed'; stage.style.left = '-99999px'; stage.style.top = '0';
+      stage.appendChild(clone);
+      document.body.appendChild(stage);
+
+      let canvas;
+      try {
+        canvas = await html2canvas(clone, {
+          backgroundColor: '#eef2f7',
+          scale: 2,
+          useCORS: true,
+          logging: false
+        });
+      } catch {
+        canvas = null;
+      }
+      document.body.removeChild(stage);
+
+      if (!canvas || !canvas.width) {
+        alert('Export failed in this browser. Try desktop Chrome as a fallback.');
+        return;
+      }
+
       const a = document.createElement('a');
       a.download = 'profit-snapshot.png';
       a.href = canvas.toDataURL('image/png');
       a.click();
-    });
+    }
   </script>
+
 </body>
 </html>
