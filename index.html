@@ -1,556 +1,817 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>5-Pillar Profit Snapshot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Golden Path — Profit Snapshot</title>
 
-  <!-- Inter + Tailwind (CDN) -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>tailwind={config:{darkMode:'class'}};</script>
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- Calendly (fast + once) -->
+  <link rel="preconnect" href="https://assets.calendly.com" crossorigin>
+  <link rel="dns-prefetch" href="//assets.calendly.com">
+  <link href="https://assets.calendly.com/assets/external/widget.css" rel="stylesheet" />
+  <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
+
   <style>
-    body { font-family: Inter, ui-sans-serif, system-ui }
-
-    /* iOS text auto-resize + safe area */
-    html, body { -webkit-text-size-adjust: 100%; }
-    @supports (padding: max(0px)) {
-      body {
-        padding-left:  max(env(safe-area-inset-left), 0px);
-        padding-right: max(env(safe-area-inset-right), 0px);
-      }
+    :root{
+      --bg:#F1F5F9; --card:#FFFFFF; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0;
+      --primary:#4F46E5; --good:#16A34A; --warn:#F59E0B; --bad:#DC2626; --gold:#FACC15
     }
-
-    /* Chip checkboxes (visual ON/OFF without JS) */
-    .chipbox input { display:none }
-    .chipbox label {
-      display:inline-flex; align-items:center; gap:.45rem;
-      padding:.48rem .78rem; border-radius:.65rem;
-      border:1px solid #cbd5e1; background:#fff; color:#334155;
-      font-size:13.5px; font-weight:600; cursor:pointer; user-select:none;
-      -webkit-tap-highlight-color: transparent;
+    .dark:root{
+      --bg:#0B1220; --card:#0F172A; --ink:#E5E7EB; --muted:#94A3B8; --line:#1F2937;
+      --primary:#6366F1; --good:#22C55E; --warn:#F59E0B; --bad:#F87171; --gold:#FACC15
     }
-    .chipbox input:checked + label {
-      background:#ecfdf5; border-color:#a7f3d0; color:#065f46;
+    html{ scrollbar-gutter: stable both-edges; }
+    body{ font-family:Inter,ui-sans-serif,system-ui; background:var(--bg); color:var(--ink) }
+
+    .btn{ border-radius:.8rem; padding:.7rem 1rem; font-weight:700; border:1px solid var(--line); background:var(--card); box-shadow:0 2px 0 rgba(0,0,0,.02); transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease }
+    .btn:hover{ transform:translateY(-1px); box-shadow:0 8px 24px rgba(0,0,0,.08) }
+    .btn:active{ transform:translateY(0); box-shadow:0 2px 10px rgba(0,0,0,.08) }
+    .btn[aria-busy="true"]{ opacity:.7; pointer-events:none }
+    .btn-primary{ background:var(--primary); color:#fff; border-color:transparent }
+    .btn-ghost{ background:transparent }
+
+    .chip{ display:inline-flex; align-items:center; gap:.45rem; padding:.5rem .78rem;
+      border-radius:.7rem; border:1px solid var(--line); background:var(--card);
+      font-weight:600; font-size:.92rem; cursor:pointer; transition:all .15s ease;
+      box-shadow:0 1px 0 rgba(0,0,0,.02)
     }
+    .chip:hover{ transform:translateY(-1px); box-shadow:0 6px 18px rgba(0,0,0,.06) }
+    .chip input{ margin-right:.25rem }
 
-    /* SVG dials */
-    .dial2 { position:relative; width:126px; height:126px }
-    .dial2 svg { display:block; width:126px; height:126px; transform:rotate(-90deg) }
-    .dial2 .dial-bg { stroke:#e5e7eb; stroke-width:12; fill:none }
-    .dial2 .dial-fg { stroke:#22c55e; stroke-width:12; fill:none; stroke-linecap:round }
-    .dial2 .val { position:absolute; inset:0; display:grid; place-items:center; font-weight:700; font-size:18px; color:#0f172a }
-    .dial2 .lbl { position:absolute; left:0; right:0; bottom:-26px; text-align:center; font-size:12.5px; color:#475569 }
+    .card{ background:var(--card); border:1px solid var(--line); border-radius:1rem; }
+    .soft{ background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.02)); }
 
-    .badge { font-size:11.5px; padding:2px 6px; border-radius:9999px; display:inline-flex; align-items:center; gap:6px }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace }
+    .barWrap{ position:relative; height:12px; border-radius:9999px; background:#E5E7EB; overflow:hidden }
+    .dark .barWrap{ background:#1F2937 }
+    .barCur{ position:absolute; left:0; top:0; height:100%; background:#334155 }
+    .barTgt{ position:absolute; top:-2px; width:2px; height:16px; background:var(--good); opacity:.9 }
 
-    /* Inputs — explicit line-height helps html2canvas baseline */
-    input[type="number"], input[type="text"] { line-height: 1.35; }
+    /* Step 8 popovers */
+    .infoBtn{ display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:9999px; font-size:12px; font-weight:700; border:1px solid var(--line); background:var(--card); color:var(--muted); cursor:pointer; }
+    .infoBtn-inline{ margin-left:.35rem; transform:translateY(-1px); width:16px; height:16px; font-size:11px; }
+    .popover{ position:fixed; z-index:50; min-width:220px; max-width:320px; border:1px solid var(--line); border-radius:.7rem; background:var(--card); color:var(--ink); padding:.65rem .7rem; font-size:.86rem; box-shadow:0 14px 36px rgba(0,0,0,.18); }
+    .infoBtn:focus,.infoBtn-inline:focus{ outline:none; box-shadow:0 0 0 2px rgba(148,163,184,.25); }
+    .hidden{ display:none }
 
-    /* ===== Mobile comfort (iOS + Android) ===== */
-    @media (max-width: 640px) {
-      .text-\[13\.5px\] { font-size: 15px !important; }
-      h2.text-\[22px\] { font-size: 20px !important; }
+    /* Small polish */
+    .pill{ display:inline-flex; align-items:center; gap:.4rem; padding:.25rem .6rem; border-radius:9999px; border:1px solid var(--line); font-size:.78rem; }
+    .shadow-soft{ box-shadow:0 8px 28px rgba(0,0,0,.08) }
+    .liRow{ display:flex; align-items:center; gap:.35rem; }
 
-      .chipbox label { padding: .62rem .95rem; font-size: .96rem; }
+    /* KPI tabs */
+    .tabs{ display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+    .kpiTab{ border:1px solid var(--line); background:var(--card); border-radius:9999px; padding:.35rem .7rem; font-size:.85rem; font-weight:600; cursor:pointer; }
+    .kpiTab.active{ background:#EEF2FF; border-color:#C7D2FE; color:#4338CA; }
+    .dark .kpiTab.active{ background:#1E1B4B; border-color:#312E81; color:#A5B4FC; }
 
-      input[type="number"], input[type="text"] {
-        padding: .85rem 1rem !important;
-        font-size: 16px !important;
-        border-radius: .9rem !important;
-      }
+    /* Step 2 “stage” pills (Now / Bridge / Goal) to match Step 8 */
+    .stage{border:1px solid var(--line); border-radius:.9rem; padding:.85rem 1rem; text-align:center;}
+    .stage .k{font-size:.75rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; opacity:.95}
+    .stage .t{font-weight:700; margin-top:.15rem}
 
-      .dial2 { width:148px; height:148px }
-      .dial2 svg { width:148px; height:148px }
-      .dial2 .val { font-size:19px }
+    .stage--now{border-color:rgba(56,189,248,.25); background:linear-gradient(180deg, rgba(56,189,248,.10), rgba(56,189,248,.03)); color:#0b3a8a}
+    .dark .stage--now{color:#bae6fd}
+    .stage--active{border-color:rgba(250,204,21,.45); background:linear-gradient(180deg, rgba(250,204,21,.15), rgba(250,204,21,.05)); color:#3b2f00}
+    .dark .stage--active{color:var(--ink)}
+    .stage--goal{border-color:rgba(139,92,246,.35); background:linear-gradient(180deg, rgba(139,92,246,.12), rgba(139,92,246,.04)); color:#3E2B86}
+    .dark .stage--goal{color:#ddd6fe}
+
+    /* ---------- PRINT ALL STEPS CLEANLY ---------- */
+    @media print{
+      html { background:#fff !important; }
+      body { background:#fff !important; color:#0F172A !important; }
+      [data-step]{ display:block !important; }
+      [data-step] + [data-step]{ page-break-before: always; }
+      header,#timeHint,#progress,#skipIntro,#toggleTheme,#btnPrint,#navBar,.infoBtn,.popover,.tabs{ display:none !important; }
+      .card, .chip, .pill{ box-shadow:none !important; }
+      #wizard{ border:none !important; }
     }
+    @page { margin: 16mm; }
   </style>
 </head>
-
-<body class="bg-slate-100 text-slate-800">
-  <div class="max-w-[1100px] mx-auto p-4 sm:p-6 md:p-8">
-
-    <!-- Header -->
-    <div class="flex items-start justify-between gap-6">
-      <div>
-        <h1 class="text-[32px] sm:text-[40px] leading-tight font-semibold tracking-tight">5-Pillar Profit Snapshot</h1>
-        <p class="text-[13.5px] text-slate-500">Framework • Foundations • Systems • Numbers (Deep Dive) • Strategy</p>
+<body class="h-full">
+  <div class="max-w-[940px] mx-auto p-4 sm:p-6 md:p-8">
+    <!-- Top bar -->
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2">
+        <div class="h-8 w-8 rounded-xl bg-indigo-600"></div>
+        <div class="font-semibold">Golden Path</div>
       </div>
-      <button id="btnPng" class="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg text-white bg-slate-800 hover:bg-slate-900" title="Download PNG">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
-        PNG
-      </button>
-    </div>
+      <div class="flex items-center gap-2">
+        <button id="toggleTheme" class="btn btn-ghost text-sm" type="button" aria-label="Toggle theme">🌙/🌞</button>
+        <button id="btnPrint" class="btn text-sm" type="button">PDF</button>
+      </div>
+    </header>
 
-    <!-- Canvas (everything inside is captured for PNG) -->
-    <div id="capture" class="mt-6 rounded-2xl bg-white/70 backdrop-blur-sm border border-slate-200 p-5 sm:p-6 md:p-7">
-
-      <!-- Context ribbon -->
-      <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 mb-6">
-        <div class="text-[15px] flex items-center gap-2 flex-wrap">
-          <span class="font-semibold">Takeaway:</span>
-          <input id="inName" type="text" placeholder="Enter takeaway name" class="rounded-md border border-emerald-300 bg-white px-2 py-1 text-[14px] focus:outline-none focus:ring-2 focus:ring-emerald-200" />
-          <span>—</span>
-          <b>5-Pillar Profit Snapshot</b>
+    <!-- WIZARD -->
+    <section id="wizard" class="rounded-xl border card">
+      <!-- Progress -->
+      <div class="p-4 border-b" style="border-color:var(--line)">
+        <div class="flex items-center justify-between text-sm" style="color:var(--muted)">
+          <div id="stepLabel" class="font-semibold">Step 1 of 8</div>
+          <div id="timeHint">~2 minutes total • Nothing stored</div>
+        </div>
+        <div class="mt-2 h-2 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="progress" class="h-full bg-indigo-600 w-[12.5%]"></div>
         </div>
       </div>
 
-      <!-- FRAMEWORK -->
-      <section class="rounded-xl border border-emerald-200 bg-white p-5 shadow-sm mb-5">
+      <div id="stepBody">
+        <!-- STEP 1 -->
+        <div data-step="1" class="p-5 sm:p-7 text-center">
+          <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight">
+            The Game Has Changed — But the Goal Is the Same.
+          </h1>
+          <p class="mt-3 max-w-2xl mx-auto text-[15px]" style="color:var(--muted)">
+            Costs rose, margins thinned, and orders eased — together pushing profit down.
+            <b style="color:var(--gold);">Golden Path</b> shows how to turn that upward — steady, safe, and measurable.
+          </p>
+
+          <div class="mt-6 max-w-xl sm:max-w-2xl mx-auto rounded-xl border p-4 sm:p-5 soft shadow-soft"
+               style="border-color:var(--line);">
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_1px_1fr] gap-4 sm:gap-6 items-start">
+              <div class="space-y-2 text-[14px]">
+                <div class="text-[12px] font-semibold uppercase tracking-wide text-rose-500">Today</div>
+                <div>🧾 Orders easing</div>
+                <div>🔺 High costs</div>
+                <div>📉 Thin margins</div>
+              </div>
+              <div class="hidden sm:block w-px self-stretch mx-auto rounded" style="background:var(--line)"></div>
+              <div class="space-y-2 text-[14px]">
+                <div class="text-[12px] font-semibold uppercase tracking-wide" style="color:var(--gold)">Goal</div>
+                <div>🌊 Stronger flow</div>
+                <div>💧 Leaks reduced</div>
+                <div>📈 Better margins</div>
+              </div>
+            </div>
+            <div class="mt-3 text-[12px] text-center" style="color:var(--muted)">
+              <span class="font-semibold" style="color:var(--gold);">Golden Path</span> figures out the best route from where you are — to the goal you want.
+            </div>
+          </div>
+
+          <div class="mt-6 rounded-xl border p-5 max-w-2xl mx-auto text-[15px] card">
+            <b style="color:var(--gold);">Golden Path</b> understands your current flow, leaks, and margins — then figures out the best route to lift profitability safely.
+            More flow in, fewer leaks out, stronger margins overall.
+            <div class="mt-2 text-xs" style="color:var(--muted)">Takes ~2 minutes • Rough numbers fine • Nothing stored</div>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div data-step="2" class="hidden p-5 sm:p-7">
+          <h2 class="text-xl font-semibold">Golden Path — The Bridge From Today To Higher Profitability</h2>
+          <div class="mt-2 pill" style="border-color:rgba(16,185,129,.35); color:var(--good); background:rgba(16,185,129,.10)">Typical early result: ~£500–£2,000+/mo</div>
+
+          <div class="mt-5">
+            <div class="grid sm:grid-cols-3 gap-3 text-[14px] font-medium">
+              <div class="stage stage--now">
+                <div class="k">1) Now</div>
+                <div class="t opacity-90">Where to start</div>
+              </div>
+
+              <div class="stage stage--active">
+                <div class="k">2) Bridge</div>
+                <div class="t">Golden Path</div>
+              </div>
+
+              <div class="stage stage--goal">
+                <div class="k">3) Goal</div>
+                <div class="t">More profitability</div>
+              </div>
+            </div>
+
+            <p class="mt-2 text-center text-xs" style="color:var(--muted)">
+              From where you are now → through the route we build → to higher profitability.
+            </p>
+          </div>
+
+          <div class="mt-5 rounded-lg border p-4 card">
+            <div class="text-[14px]">
+              First we understand your <b>flow</b>, <b>leaks</b>, and <b>margins</b>. Then we build the bridge:
+              <b>turn safe flow up</b>, <b>reduce the big leaks</b>, and <b>strengthen margins</b> — in an order that compounds.
+            </div>
+            <div class="mt-4 rounded-lg border p-4 soft">
+              <div class="text-sm font-semibold mb-2">Flow ↑ − Leaks ↓ + Better margins = £ kept</div>
+              <div class="grid sm:grid-cols-3 gap-3 text-[13.5px]">
+                <div class="rounded-md border p-3 card">
+                  <div class="font-semibold">FLOW ↑</div>
+                  <div style="color:var(--muted)">orders • basket • repeats</div>
+                </div>
+                <div class="rounded-md border p-3 card">
+                  <div class="font-semibold">LEAKS ↓</div>
+                  <div style="color:var(--muted)">apps/cards • food% • staff% • rent</div>
+                </div>
+                <div class="rounded-md border p-3 card">
+                  <div class="font-semibold">£ KEPT</div>
+                  <div style="color:var(--muted)">more per order, more to reinvest</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div data-step="3" class="hidden p-5 sm:p-7">
+          <h2 class="text-xl font-semibold">The Map</h2>
+          <p class="text-sm mt-1" style="color:var(--muted)">
+            Setup + Tools + Numbers → Scoreboard → <span class="font-semibold">Where to start</span> → <span style="color:var(--gold)">Golden Path</span> → More profitability
+          </p>
+
+          <div class="mt-4 rounded-xl border p-4 sm:p-5" style="border-color:var(--line); background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.02));">
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch gap-2 sm:gap-3">
+              <div class="rounded-lg border p-3 sm:p-4"
+                   style="border-color:rgba(250,204,21,.35); background:linear-gradient(180deg, rgba(250,204,21,.10), rgba(250,204,21,.03));">
+                <div class="text-sm font-semibold">Setup</div>
+                <div class="text-xs mt-1" style="color:var(--muted)">staffed • backups • SPOF-free • core multi-role • peak QC</div>
+              </div>
+              <div class="hidden sm:flex items-center justify-center text-lg font-bold" style="color:var(--gold)">+</div>
+              <div class="rounded-lg border p-3 sm:p-4"
+                   style="border-color:rgba(56,189,248,.30); background:linear-gradient(180deg, rgba(56,189,248,.10), rgba(56,189,248,.03));">
+                <div class="text-sm font-semibold">Tools</div>
+                <div class="text-xs mt-1" style="color:var(--muted)">POS • web • exports • integrations • CRM</div>
+              </div>
+              <div class="hidden sm:flex items-center justify-center text-lg font-bold" style="color:var(--gold)">+</div>
+              <div class="rounded-lg border p-3 sm:p-4"
+                   style="border-color:rgba(99,102,241,.30); background:linear-gradient(180deg, rgba(99,102,241,.10), rgba(99,102,241,.03));">
+                <div class="text-sm font-semibold">Numbers</div>
+                <div class="text-xs mt-1" style="color:var(--muted)">orders • basket • mix/fees • staff/food/rent</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-center my-3 text-xl" style="color:var(--gold)">↓</div>
+
+            <div class="rounded-lg border p-3 sm:p-4 mb-3">
+              <div class="text-sm font-semibold">Scoreboard</div>
+              <div class="text-xs mt-1" style="color:var(--muted)">targets vs where you are now</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-stretch gap-2 sm:gap-3">
+              <div class="rounded-lg border p-3 sm:p-4">
+                <div class="text-sm font-semibold">Where to start</div>
+                <div class="text-xs mt-1" style="color:var(--muted)">shortlist by lever (Flow, Leaks, Margins, Decision)</div>
+              </div>
+              <div class="hidden sm:flex items-center justify-center text-xl" style="color:var(--gold)">→</div>
+              <div class="rounded-lg border p-3 sm:p-4"
+                   style="border-color:rgba(250,204,21,.45); background:linear-gradient(180deg, rgba(250,204,21,.16), rgba(250,204,21,.05));">
+                <div class="text-sm font-semibold" style="color:var(--gold)">Golden Path</div>
+                <div class="text-xs mt-1" style="color:var(--muted)">bundle & order that keeps profit growing safely</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div data-step="4" class="hidden p-5 sm:p-7">
+          <h2 class="text-xl font-semibold">Setup & Tools <span class="font-normal" style="color:var(--muted)">(tick what’s true)</span></h2>
+
+          <div class="grid sm:grid-cols-2 gap-8 mt-5">
+            <div>
+              <div class="text-sm font-semibold mb-2 uppercase tracking-wide text-sky-400">Setup — Team & Service</div>
+              <div class="flex flex-col gap-2">
+                <label class="chip"><input id="f-staffed" type="checkbox">Enough crew most nights? <span class="text-xs opacity-70">(No panic calls or skipped breaks)</span></label>
+                <label class="chip"><input id="f-backups" type="checkbox">Backup ready if someone’s off? <span class="text-xs opacity-70">(Cover plan = uptime stays solid)</span></label>
+                <label class="chip"><input id="f-spof" type="checkbox">No single point can stop service? <span class="text-xs opacity-70">(Everyone knows critical steps)</span></label>
+                <label class="chip"><input id="f-peak" type="checkbox">Peak quality stays consistent? <span class="text-xs opacity-70">(Rush = same standard as quiet)</span></label>
+                <label class="chip"><input id="f-multi" type="checkbox">Core staff can multi-role? <span class="text-xs opacity-70">(Less downtime, faster swaps)</span></label>
+              </div>
+            </div>
+            <div>
+              <div class="text-sm font-semibold mb-2 uppercase tracking-wide text-sky-400">Tools — Data & Flow</div>
+              <div class="flex flex-col gap-2">
+                <label class="chip"><input id="s-pos" type="checkbox">Modern POS with export options? <span class="text-xs opacity-70">(No locked-in data)</span></label>
+                <label class="chip"><input id="s-web" type="checkbox">Your own web ordering live? <span class="text-xs opacity-70">(Direct channel = higher keep rate)</span></label>
+                <label class="chip"><input id="s-exp" type="checkbox">Can you pull 90-day sales data? <span class="text-xs opacity-70">(See trends clearly)</span></label>
+                <label class="chip"><input id="s-int" type="checkbox">POS ↔ Web ↔ Courier connected? <span class="text-xs opacity-70">(One flow, fewer mismatches)</span></label>
+                <label class="chip"><input id="s-crm" type="checkbox">CRM / email / SMS system in place? <span class="text-xs opacity-70">(Own your audience, build repeats)</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 text-xs text-center" style="color:var(--muted)">Each tick = one system ready to level up your flow, reduce leaks, and strengthen margins.</div>
+        </div>
+
+        <!-- STEP 5 -->
+        <div data-step="5" class="hidden p-5 sm:p-7">
+          <h2 class="text-xl font-semibold">Numbers — add rough figures</h2>
+          <p class="mt-1 text-sm" style="color:var(--muted)">Six quick fields. You can tweak later.</p>
+          <div class="grid sm:grid-cols-2 gap-3 mt-3">
+            <label class="text-sm"><div class="mb-1">Orders / month</div><input id="inOrders" type="number" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+            <label class="text-sm"><div class="mb-1">Average basket (£)</div><input id="inAov" type="number" step="0.1" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+            <label class="text-sm"><div class="mb-1">Staff / month (£)</div><input id="inSalaries" type="number" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+            <label class="text-sm"><div class="mb-1">Food & packaging / month (£)</div><input id="inSuppliers" type="number" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+            <label class="text-sm"><div class="mb-1">Rent / month (£)</div><input id="inRent" type="number" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+            <label class="text-sm"><div class="mb-1">Other bills / month (£)</div><input id="inOther" type="number" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+          </div>
+          <details class="mt-2 text-sm">
+            <summary class="cursor-pointer">More options (apps & cards)</summary>
+            <div class="grid sm:grid-cols-4 gap-3 mt-2">
+              <label><div class="mb-1">App orders (%)</div><input id="inMix" type="number" min="0" max="100" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+              <label><div class="mb-1">App fee (%)</div><input id="inAppFee" type="number" min="0" max="35" step="0.5" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+              <label><div class="mb-1">Card share (%)</div><input id="inCardShare" type="number" min="0" max="100" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+              <label><div class="mb-1">Card fee (%)</div><input id="inCard" type="number" min="0" max="5" step="0.1" class="w-full rounded-lg border px-3 py-2.5 bg-transparent"></label>
+            </div>
+          </details>
+          <div class="mt-3">
+            <button id="btnDemo" class="btn" type="button">Try example numbers</button>
+            <div class="mt-1 text-xs" style="color:var(--muted)">Runs in your browser only. Close the page and it’s gone.</div>
+          </div>
+        </div>
+
+        <!-- STEP 6 -->
+        <div data-step="6" class="hidden p-5 sm:p-7">
+          <h2 class="text-xl font-semibold">Scoreboard</h2>
+
+          <div class="mt-3 tabs">
+            <button class="kpiTab active" data-kpi="summary">Summary</button>
+            <button class="kpiTab" data-kpi="channels">Channels</button>
+            <button class="kpiTab" data-kpi="fees">Fees &amp; VAT</button>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-3 mt-3">
+            <div class="rounded-lg border p-4 card">
+              <div class="text-xs" style="color:var(--muted)" id="k1lab">Revenue (est.)</div>
+              <div id="k1" class="text-2xl font-semibold">—</div>
+            </div>
+            <div class="rounded-lg border p-4 card">
+              <div class="text-xs" style="color:var(--muted)" id="k2lab">Total costs (est.)</div>
+              <div id="k2" class="text-2xl font-semibold">—</div>
+            </div>
+            <div class="rounded-lg border p-4 card">
+              <div class="text-xs" style="color:var(--muted)" id="k3lab">Rough profit (after VAT)</div>
+              <div id="k3" class="text-2xl font-semibold">—</div>
+            </div>
+          </div>
+
+          <div class="mt-5 space-y-4">
+            <div class="flex items-center justify-between text-sm"><div>Staff cost %</div><div><span id="labCur">—%</span> <span class="text-slate-400">|</span> target <b>≤ 25%</b> <span id="labGap" class="ml-1 text-rose-600"></span></div></div>
+            <div class="barWrap"><div id="labBar" class="barCur"></div><div id="labMark" class="barTgt" style="left:25%"></div></div>
+
+            <div class="flex items-center justify-between text-sm mt-3"><div>Food & packaging %</div><div><span id="cogsCur">—%</span> <span class="text-slate-400">|</span> target <b>≤ 32%</b> <span id="cogsGap" class="ml-1 text-rose-600"></span></div></div>
+            <div class="barWrap"><div id="cogsBar" class="barCur"></div><div id="cogsMark" class="barTgt" style="left:32%"></div></div>
+
+            <div class="flex items-center justify-between text-sm mt-3"><div>Rent %</div><div><span id="rentCur">—%</span> <span class="text-slate-400">|</span> target <b>≤ 10%</b> <span id="rentGap" class="ml-1 text-rose-600"></span></div></div>
+            <div class="barWrap"><div id="rentBar" class="barCur"></div><div id="rentMark" class="barTgt" style="left:10%"></div></div>
+          </div>
+
+          <div class="mt-3 text-sm">Direct share now: <b id="directNow">—%</b>
+            <span class="ml-2 px-2 py-0.5 rounded-full border" style="border-color:rgba(16,185,129,.35); color:var(--good); background:rgba(16,185,129,.10)">Goal: +10–20 pts</span>
+          </div>
+        </div>
+
+        <!-- STEP 7 -->
+        <div data-step="7" class="hidden p-5 sm:p-7">
+          <h2 class="text-xl font-semibold">Where To Start — Based on Your Setup, Tools & Numbers</h2>
+          <p class="mt-1 text-sm" style="color:var(--muted)">Prioritised moves that shift the main levers: Flow, Leaks, Margins, Decision-readiness.</p>
+          <div id="movesList" class="mt-3 grid sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- STEP 8 -->
+        <div data-step="8" class="hidden p-5 sm:p-7 relative">
+          <h2 class="text-xl font-semibold">Golden Path — a Short, Safe Bridge to Higher Profitability</h2>
+
+          <div class="mt-4 rounded-xl border p-4 sm:p-5"
+               style="border-color:var(--line); background:linear-gradient(180deg, rgba(148,163,184,.06), rgba(148,163,184,.02));">
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div class="rounded-lg border p-4"
+                   style="border-color:rgba(56,189,248,.25); background:linear-gradient(180deg, rgba(56,189,248,.10), rgba(56,189,248,.03));">
+                <div class="text-[12px] font-semibold uppercase tracking-wide text-sky-600 dark:text-sky-300">
+                  Now — where to start
+                </div>
+                <ul class="mt-2 space-y-2 text-[14px]">
+                  <li class="liRow">Risk / timing unclear <button class="infoBtn infoBtn-inline" data-pop="p1">i</button></li>
+                  <li class="liRow">Not a priority <button class="infoBtn infoBtn-inline" data-pop="p2">i</button></li>
+                  <li class="liRow">Unclear who / when <button class="infoBtn infoBtn-inline" data-pop="p3">i</button></li>
+                  <li class="liRow">Hard to track <button class="infoBtn infoBtn-inline" data-pop="p4">i</button></li>
+                </ul>
+              </div>
+
+              <div class="rounded-lg border p-4"
+                   style="border-color:rgba(250,204,21,.45); background:linear-gradient(180deg, rgba(250,204,21,.15), rgba(250,204,21,.05));">
+                <div class="text-[12px] font-semibold uppercase tracking-wide" style="color:var(--gold)">
+                  Bridge — the Golden Path
+                </div>
+                <ul class="mt-2 space-y-2 text-[14px]">
+                  <li class="liRow">Service reliability first <button class="infoBtn infoBtn-inline" data-pop="p5">i</button></li>
+                  <li class="liRow">Decide with numbers <button class="infoBtn infoBtn-inline" data-pop="p6">i</button></li>
+                  <li class="liRow">Grow direct, spend smart <button class="infoBtn infoBtn-inline" data-pop="p7">i</button></li>
+                  <li class="liRow">Keep more per order <button class="infoBtn infoBtn-inline" data-pop="p8">i</button></li>
+                </ul>
+              </div>
+
+              <div class="rounded-lg border p-4"
+                   style="border-color:rgba(139,92,246,.35); background:linear-gradient(180deg, rgba(139,92,246,.12), rgba(139,92,246,.04));">
+                <div class="text-[12px] font-semibold uppercase tracking-wide text-violet-700 dark:text-violet-300">
+                  GOAL — MORE PROFITABILITY
+                </div>
+                <ul class="mt-2 space-y-2 text-[14px]">
+                  <li class="liRow">Stronger flow <button class="infoBtn infoBtn-inline" data-pop="p9">i</button></li>
+                  <li class="liRow">Fewer leaks <button class="infoBtn infoBtn-inline" data-pop="p10">i</button></li>
+                  <li class="liRow">Better margins <button class="infoBtn infoBtn-inline" data-pop="p11">i</button></li>
+                  <li class="liRow">Higher profitability overall <button class="infoBtn infoBtn-inline" data-pop="p12">i</button></li>
+                </ul>
+              </div>
+            </div>
+
+            <p class="mt-3 text-[13.5px]" style="color:var(--muted)">
+              <b style="color:var(--gold)">Golden Path</b> maps where you are, the safest sequence to move, and keeps momentum with light check-ins —
+              so changes land while service keeps running.
+            </p>
+          </div>
+
+          <div class="mt-3 flex flex-wrap justify-center gap-2">
+            <span class="pill" style="background:rgba(148,163,184,.10)">No prep needed</span>
+            <span class="pill" style="background:rgba(148,163,184,.10)">Practical & lightweight</span>
+            <span class="pill" style="background:rgba(148,163,184,.10)">Nothing stored</span>
+          </div>
+
+          <!-- Booking CTA -->
+          <div class="mt-5 rounded-xl border p-5 sm:p-6 shadow-soft"
+               style="border-color:var(--line); background:linear-gradient(180deg, rgba(99,102,241,.10), rgba(99,102,241,.03));">
+            <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
+              <div class="text-left max-w-[560px]">
+                <div class="text-[15px] font-semibold">Let’s sketch your bridge and the first step — in 15 minutes.</div>
+                <div class="text-sm mt-1" style="color:var(--muted)">
+                  Bring rough numbers. We’ll confirm your current flow, leaks, and margins, and agree the next safe move.
+                </div>
+              </div>
+
+              <!-- Popup first, new-tab fallback -->
+              <button
+                id="bookBtn"
+                class="btn btn-primary text-[15px] px-4 py-3 shadow-soft"
+                type="button"
+                aria-label="Book a 15-minute discovery call"
+              >
+                📅 Book a 15-minute Discovery Call
+              </button>
+            </div>
+
+            <div class="mt-2 text-xs text-center sm:text-right" style="color:var(--muted)">
+              <a
+                id="bookFallback"
+                href="https://calendly.com/cybernetichawk/discovery-call"
+                target="_blank" rel="noopener"
+                class="underline underline-offset-2"
+                aria-label="Open Calendly in a new tab"
+              >Open in a new tab</a>
+            </div>
+          </div>
+
+          <!-- Popover content -->
+          <div id="p1" class="popover hidden">Will it affect service; is now right; will it really pay?</div>
+          <div id="p2" class="popover hidden">Busy weeks push changes aside without a simple plan.</div>
+          <div id="p3" class="popover hidden">Who owns it and when it happens isn’t clear.</div>
+          <div id="p4" class="popover hidden">No simple way to see if a change worked.</div>
+          <div id="p5" class="popover hidden">Minimise risk first, then line up moves so one helps the next.</div>
+          <div id="p6" class="popover hidden">Use objective numbers, not guesswork, to choose.</div>
+          <div id="p7" class="popover hidden">Win customers cheaply and grow <i>lifetime value</i> from regulars.</div>
+          <div id="p8" class="popover hidden">Reduce leaks; spend where it pays back.</div>
+          <div id="p9" class="popover hidden">More orders, larger baskets, steadier repeats.</div>
+          <div id="p10" class="popover hidden">Lower app/card take; tighter costs on food, staff, rent.</div>
+          <div id="p11" class="popover hidden">Less waste, better unit economics, cleaner pricing.</div>
+          <div id="p12" class="popover hidden">More kept per order — and more to reinvest.</div>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <div id="navBar" class="flex items-center justify-between p-4 border-t" style="border-color:var(--line)">
         <div class="flex items-center gap-2">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 ring-1 ring-emerald-200 text-[18px]">🧭</span>
-          <h2 class="text-[22px] font-semibold tracking-tight text-emerald-700">Framework — the game as it is</h2>
+          <button id="backToStart" class="btn btn-ghost" type="button">Start</button>
+          <button id="back" class="btn" type="button" disabled>Back</button>
         </div>
-
-        <div class="mt-4 -mx-5 sm:mx-0 overflow-x-auto">
-          <div class="min-w-[720px] sm:min-w-0">
-            <svg viewBox="0 0 900 430" class="w-[900px] sm:w-full h-auto md:h-[390px]">
-              <rect x="10" y="20"  width="880" height="80" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-opacity=".5"/>
-              <rect x="10" y="140" width="880" height="180" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
-              <rect x="10" y="340" width="880" height="80" rx="12" fill="#fef2f2" stroke="#fecdd3"/>
-
-              <text x="30" y="48" font-size="13" fill="#065f46" font-weight="700">Suppliers / Providers (incl. rent)</text>
-              <text x="30" y="168" font-size="13" fill="#334155" font-weight="700">Players</text>
-              <text x="30" y="368" font-size="13" fill="#9f1239" font-weight="700">Customers</text>
-
-              <g>
-                <rect x="210" y="64" width="140" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="280" y="82" text-anchor="middle" font-size="12">Food Suppliers</text>
-                <rect x="360" y="64" width="160" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="440" y="82" text-anchor="middle" font-size="12">Packaging & Utilities</text>
-                <rect x="540" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="600" y="82" text-anchor="middle" font-size="12">Couriers</text>
-                <rect x="680" y="64" width="120" height="28" rx="8" fill="#fff" stroke="#10b981"/><text x="740" y="82" text-anchor="middle" font-size="12">Premises Rent</text>
-              </g>
-
-              <g stroke="#94a3b8" stroke-width="1.8" marker-end="url(#fw-arrow)"><line x1="450" y1="100" x2="450" y2="140"/></g>
-
-              <g>
-                <rect x="130" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#22c55e"/>
-                <text x="230" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#166534">Your takeaway</text>
-                <text x="230" y="222" text-anchor="middle" font-size="11" fill="#475569">Independent</text>
-
-                <rect x="360" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
-                <text x="460" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Other takeaways</text>
-                <text x="460" y="222" text-anchor="middle" font-size="11" fill="#475569">Like-for-like independents</text>
-
-                <rect x="590" y="180" width="200" height="56" rx="10" fill="#fff" stroke="#94a3b8"/>
-                <text x="690" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Dark kitchens</text>
-                <text x="690" y="222" text-anchor="middle" font-size="11" fill="#475569">App-only • lower overheads</text>
-              </g>
-
-              <g stroke="#16a34a" stroke-width="2" stroke-dasharray="6 6">
-                <line x1="230" y1="236" x2="230" y2="260"/><line x1="460" y1="236" x2="460" y2="260"/><line x1="230" y1="260" x2="460" y2="260"/>
-              </g>
-
-              <g stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6">
-                <line x1="690" y1="236" x2="690" y2="300"/><line x1="345" y1="260" x2="345" y2="300"/><line x1="345" y1="300" x2="690" y2="300"/>
-              </g>
-              <g><rect x="430" y="282" width="175" height="44" rx="10" fill="#e0f2fe" stroke="#38bdf8"/>
-                <text x="517.5" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">Apps</text>
-                <text x="517.5" y="316" text-anchor="middle" font-size="10.5" fill="#0369a1">Fees ~30%</text></g>
-
-              <rect x="140" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#22c55e"/>
-              <text x="220" y="384" text-anchor="middle" font-size="12" fill="#166534">Direct (own site / phone)</text>
-
-              <rect x="340" y="360" width="160" height="40" rx="8" fill="#fff" stroke="#fb7185"/>
-              <text x="420" y="384" text-anchor="middle" font-size="12" fill="#9f1239">Indirect (via apps)</text>
-
-              <g stroke="#22c55e" stroke-width="2" marker-end="url(#fw-arrow)"><line x1="220" y1="360" x2="345" y2="260"/></g>
-              <g stroke="#38bdf8" stroke-width="2" marker-end="url(#fw-arrow)"><line x1="420" y1="360" x2="517.5" y2="326"/></g>
-
-              <defs><marker id="fw-arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L6,3 z" fill="#64748b"></path></marker></defs>
-            </svg>
-          </div>
-        </div>
-
-        <ul class="mt-3 space-y-1.5 text-[15px] leading-relaxed">
-          <li class="flex gap-2"><span>📉</span><span>Customers are poorer &amp; promo-bombed; convenience wins.</span></li>
-          <li class="flex gap-2"><span>🧾</span><span>Apps <i>rent you your own customers</i>; fees ~30% plus card costs.</span></li>
-          <li class="flex gap-2"><span>🎯</span><span>Direct orders protect margin; app orders trade reach for fees — aim to grow the direct mix without losing visibility.</span></li>
-        </ul>
-
-        <div class="mt-3 text-[13.5px] text-slate-600">
-          <span class="mono bg-slate-50 px-1.5 rounded">Foundations</span> +
-          <span class="mono bg-slate-50 px-1.5 rounded">Systems</span> ⇒
-          <span class="mono bg-slate-50 px-1.5 rounded">Numbers</span> ⇒
-          <span class="mono bg-slate-50 px-1.5 rounded">Strategy</span>
-        </div>
-      </section>
-
-      <!-- FOUNDATIONS -->
-      <section class="rounded-xl border border-amber-200 bg-white p-5 sm:p-6 shadow-sm mb-4">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 ring-1 ring-amber-200 text-[18px]">🧱</span>
-            <h2 class="text-[20px] sm:text-[22px] font-semibold tracking-tight text-amber-700">Foundations — Win tonight</h2>
-          </div>
-          <span id="relLock" class="badge hidden bg-rose-50 text-rose-700 border border-rose-200">🔒 BLOCKED</span>
-        </div>
-        <p class="text-[13.5px] text-slate-600">Auto-updates as you toggle.</p>
-
-        <div class="mt-4 flex flex-wrap gap-2">
-          <div class="chipbox"><input id="f-staffed" type="checkbox"><label for="f-staffed">Staffed</label></div>
-          <div class="chipbox"><input id="f-backups" type="checkbox"><label for="f-backups">Backups</label></div>
-          <div class="chipbox"><input id="f-spof" type="checkbox"><label for="f-spof">SPOF-free</label></div>
-          <div class="chipbox"><input id="f-multi" type="checkbox"><label for="f-multi">Multi-role</label></div>
-          <div class="chipbox"><input id="f-peak" type="checkbox"><label for="f-peak">Peak QC</label></div>
-        </div>
-
-        <div class="mt-6 flex items-center gap-5">
-          <div id="dialRel" class="dial2">
-            <svg viewBox="0 0 126 126">
-              <circle class="dial-bg" cx="63" cy="63" r="52"></circle>
-              <circle class="dial-fg" cx="63" cy="63" r="52" stroke-dasharray="326.7256359733385" stroke-dashoffset="326.7256359733385"></circle>
-            </svg>
-            <div class="val" id="dialRelVal">0%</div>
-            <div class="lbl">Reliability</div>
-          </div>
-          <div class="text-[13.5px] text-slate-600">
-            <div><span id="relCount" class="font-semibold text-slate-800">0/5</span> in place</div>
-            <div class="mt-1 max-w-[560px]">Reliability earns repeat orders. It lets you scale price or volume without breaking quality.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SYSTEMS -->
-      <section class="rounded-xl border border-sky-200 bg-white p-5 sm:p-6 shadow-sm mb-6">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-sky-50 ring-1 ring-sky-200 text-[18px]">🧩</span>
-            <h2 class="text-[20px] sm:text-[22px] font-semibold tracking-tight text-sky-700">Systems — Win repeat &amp; switch</h2>
-          </div>
-          <span id="dataLock" class="badge hidden bg-rose-50 text-rose-700 border border-rose-200">🔒 BLOCKED</span>
-        </div>
-        <p class="text-[13.5px] text-slate-600">Auto-updates as you toggle.</p>
-
-        <div class="mt-4 flex flex-wrap gap-2">
-          <div class="chipbox"><input id="s-pos" type="checkbox"><label for="s-pos">POS</label></div>
-          <div class="chipbox"><input id="s-web" type="checkbox"><label for="s-web">Web ordering</label></div>
-          <div class="chipbox"><input id="s-exp" type="checkbox"><label for="s-exp">90-day exports</label></div>
-          <div class="chipbox"><input id="s-int" type="checkbox"><label for="s-int">Integrations</label></div>
-          <div class="chipbox"><input id="s-crm" type="checkbox"><label for="s-crm">CRM/Reviews</label></div>
-        </div>
-
-        <div class="mt-6 flex items-center gap-5">
-          <div id="dialData" class="dial2">
-            <svg viewBox="0 0 126 126">
-              <circle class="dial-bg" cx="63" cy="63" r="52"></circle>
-              <circle class="dial-fg" cx="63" cy="63" r="52" stroke="#0ea5e9"
-                      stroke-dasharray="326.7256359733385" stroke-dashoffset="326.7256359733385"></circle>
-            </svg>
-            <div class="val" id="dialDataVal">0%</div>
-            <div class="lbl">Data-readiness</div>
-          </div>
-          <div class="text-[13.5px] text-slate-600">
-            <div><span id="dataCount" class="font-semibold text-slate-800">0/5</span> in place</div>
-            <div class="mt-1 max-w-[560px]">Data + low friction keep customers and shift share from apps to direct.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Insight -->
-      <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 mb-6 text-[14.5px]">
-        <span class="font-semibold text-slate-700">Insight → </span>
-        <span id="insight">Flip the switches above and enter rough numbers below to see your next best move.</span>
-      </div>
-
-      <!-- NUMBERS -->
-      <section class="rounded-xl border border-rose-200 bg-white p-5 sm:p-6 shadow-sm">
         <div class="flex items-center gap-2">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 ring-1 ring-rose-200 text-[18px]">📊</span>
-          <h2 class="text-[22px] font-semibold tracking-tight text-rose-700">Numbers (Deep Dive)</h2>
+          <button id="skipIntro" class="btn btn-ghost" type="button">Skip intro</button>
+          <button id="next" class="btn btn-primary" type="button">Next</button>
         </div>
-        <p class="text-[13.5px] text-slate-600 mt-1">Auto-updates as you type. Ballpark figures are fine.</p>
-
-        <div class="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">Orders / month</div><input id="inOrders" type="number" min="0" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="1800"/></label>
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">AOV (£)</div><input id="inAov" type="number" min="0" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="16"/></label>
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">App mix (%)</div><input id="inMix" type="number" min="0" max="100" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="55"/></label>
-        </div>
-        <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">App fee (%)</div><input id="inAppFee" type="number" min="0" max="35" step="0.5" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="12"/></label>
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">Card share (%)</div><input id="inCardShare" type="number" min="0" max="100" step="1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="80"/></label>
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">Card fee (%)</div><input id="inCard" type="number" min="0" max="5" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="2"/></label>
-        </div>
-        <div class="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">Salaries / month (£)</div><input id="inSalaries" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="12000"/></label>
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">Rent / month (£)</div><input id="inRent" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="3500"/></label>
-          <label class="text-[13px]"><div class="mb-1 text-slate-700">Suppliers / month (£)</div><input id="inSuppliers" type="number" min="0" step="100" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-[15px] bg-white focus:outline-none focus:ring-2 focus:ring-sky-200" value="18000"/></label>
-        </div>
-
-        <ul class="mt-5 space-y-1.5 text-[15px] leading-relaxed">
-          <li>Monthly turnover ≈ <b id="outRev">£—</b></li>
-          <li>App revenue ≈ <span id="outAppRev" class="mono bg-slate-50 px-1.5 rounded">£—</span> • Direct revenue ≈ <span id="outDirRev" class="mono bg-slate-50 px-1.5 rounded">£—</span></li>
-          <li>App commission ≈ <span id="outComm" class="mono bg-slate-50 px-1.5 rounded">£—</span> • Card cost ≈ <span id="outCards" class="mono bg-slate-50 px-1.5 rounded">£—</span></li>
-          <li>Salaries ≈ <span id="outSal" class="mono bg-slate-50 px-1.5 rounded">£—</span> (<span id="outSalPct">—%</span>) • Rent ≈ <span id="outRent" class="mono bg-slate-50 px-1.5 rounded">£—</span> (<span id="outRentPct">—%</span>) • Suppliers ≈ <span id="outSupp" class="mono bg-slate-50 px-1.5 rounded">£—</span> (<span id="outSuppPct">—%</span>)</li>
-        </ul>
-      </section>
-
-      <!-- STRATEGY -->
-      <section class="rounded-xl border border-violet-200 bg-white p-5 sm:p-6 shadow-sm mt-6">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-violet-50 ring-1 ring-violet-200 text-[18px]">🚀</span>
-          <h2 class="text-[22px] font-semibold tracking-tight text-violet-700">Strategy — Next best moves</h2>
-        </div>
-        <p class="text-[13.5px] text-slate-600 mt-1">Ordered by blockers first, then biggest £ leaks.</p>
-        <div id="strategyList" class="mt-4 grid md:grid-cols-2 gap-3"></div>
-      </section>
-
-      <!-- Footer -->
-      <div class="mt-5 rounded-lg border border-slate-200 p-3 text-[13.5px]">
-        <div class="font-semibold mb-1">Advisory scope</div>
-        Staffing schedules & final pricing choices remain your decision. I surface risks, quantify impact, and provide data-backed recommendations; you retain operational control.
       </div>
-      <div class="mt-3 text-[13.5px] text-slate-600">Free 30-min discovery → 48-hour tailored snapshot • Optional <b>£200 Full Diagnostic</b>.</div>
-    </div>
+    </section>
   </div>
 
-  <!-- PNG export + logic -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script>
-    const toGBP = n => '£' + (isFinite(n) ? n.toLocaleString('en-GB', { maximumFractionDigits: 0 }) : '—');
+    /* THEME */
+    const htmlEl=document.documentElement;
+    const storedTheme=localStorage.getItem('gp-theme');
+    const prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if(storedTheme==='dark'||(!storedTheme&&prefersDark)) htmlEl.classList.add('dark');
+    document.getElementById('toggleTheme').addEventListener('click',()=>{
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('gp-theme', htmlEl.classList.contains('dark')?'dark':'light');
+    });
+    document.getElementById('btnPrint').addEventListener('click',()=>window.print());
 
-    /* ---------- SVG dial helper ---------- */
-    const DIAL_CIRC = 2 * Math.PI * 52; // r=52 (matches SVG)
-    function setGauge(rootId, pct, color){
-      const root = document.getElementById(rootId);
-      if (!root) return;
-      const fg = root.querySelector('.dial-fg');
-      if (!fg) return;
-      if (color) fg.style.stroke = color;
-      const clamped = Math.max(0, Math.min(100, pct));
-      fg.style.strokeDasharray  = DIAL_CIRC;
-      fg.style.strokeDashoffset = DIAL_CIRC * (100 - clamped) / 100;
+    /* Ensure details are open when printing */
+    window.addEventListener('beforeprint',()=>{ document.querySelectorAll('details').forEach(d=>d.open=true); });
+
+    /* WIZARD */
+    const steps=Array.from(document.querySelectorAll('[data-step]'));
+    const stepsCount=steps.length;
+    const progress=document.getElementById('progress');
+    const stepLabel=document.getElementById('stepLabel');
+    const timeHint=document.getElementById('timeHint');
+    const nextBtn=document.getElementById('next');
+    const backBtn=document.getElementById('back');
+    const backToStartBtn=document.getElementById('backToStart');
+    const skipIntroBtn=document.getElementById('skipIntro');
+    let idx=1;
+
+    function showStep(n){
+      idx=Math.max(1,Math.min(stepsCount,n));
+      steps.forEach(s=>s.classList.add('hidden'));
+      document.querySelector(`[data-step="${idx}"]`).classList.remove('hidden');
+      const atStart = idx===1;
+      backBtn.disabled=atStart;
+      backToStartBtn.disabled=atStart;
+      progress.style.width=((idx)/stepsCount*100)+'%';
+      stepLabel.textContent=`Step ${idx} of ${stepsCount}`;
+      timeHint.textContent=idx<=3?'~2 minutes total • Nothing stored':'Runs in your browser • Nothing stored';
+      if(idx===5){ nextBtn.textContent='See my Scoreboard'; }
+      else if(idx===6){ nextBtn.textContent='Where to start'; }
+      else if(idx===7){ nextBtn.textContent='See my Golden Path'; }
+      else if(idx===stepsCount){ nextBtn.textContent='Finish'; }
+      else { nextBtn.textContent='Next'; }
+      skipIntroBtn.classList.toggle('hidden',!(idx>=1&&idx<=3));
+
+      if(idx===6){ const n=computeNumbers(); renderBars(n); renderCards(n); renderKpis(currentKpi,n); renderMoves(buildCandidates(readiness(), n), anyProvided()); }
+      if(idx===7){ const n=computeNumbers(); renderMoves(buildCandidates(readiness(), n), anyProvided()); }
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    nextBtn.addEventListener('click',()=>{
+      if(idx===6){
+        const n=computeNumbers();
+        renderBars(n); renderCards(n); renderKpis(currentKpi,n);
+        renderMoves(buildCandidates(readiness(), n), anyProvided());
+      }
+      if(idx===7){
+        renderMoves(buildCandidates(readiness(), computeNumbers()), anyProvided());
+      }
+      showStep(idx+1);
+    });
+    backBtn.addEventListener('click',()=>showStep(idx-1));
+    backToStartBtn.addEventListener('click',()=>showStep(1));
+    skipIntroBtn.addEventListener('click',()=>showStep(4));
+
+    /* READINESS & NUMBERS */
+    function readiness(){
+      const g=id=>document.getElementById(id)?.checked;
+      const toggles={
+        staffed:g('f-staffed'), backups:g('f-backups'), spof:g('f-spof'),
+        peak:g('f-peak'), multi:g('f-multi'), pos:g('s-pos'), web:g('s-web'),
+        exp:g('s-exp'), intr:g('s-int'), crm:g('s-crm')
+      };
+      let f=0; f+=toggles.staffed?1:0; f+=toggles.backups?1:0; f+=toggles.spof?1.5:0; f+=toggles.peak?1.5:0; f+=toggles.multi?1:0;
+      let d=0; d+=toggles.pos?1:0; d+=toggles.web?1:0; d+=toggles.exp?1.5:0; d+=toggles.intr?1.5:0; d+=toggles.crm?1:0;
+      return {toggles, fPct:Math.round((f/6)*100), dPct:Math.round((d/6)*100)};
     }
 
-    /* ---------- Readiness (from checkboxes) ---------- */
-    function readiness() {
-      const g = id => document.getElementById(id).checked;
-
-      // Foundations
-      const staffed = g('f-staffed'), backups=g('f-backups'), spof=g('f-spof'), multi=g('f-multi'), peak=g('f-peak');
-      let fScore = (staffed?1:0)+(backups?1:0)+(spof?1.5:0)+(multi?1:0)+(peak?1.5:0);
-      let fPct = Math.round((fScore/6)*100);
-      if (!staffed) fPct = Math.min(fPct,60);
-      const relBlocked = !(spof && peak);
-      const relCount = (staffed?1:0)+(backups?1:0)+(spof?1:0)+(multi?1:0)+(peak?1:0);
-
-      // Systems
-      const pos=g('s-pos'), web=g('s-web'), exp=g('s-exp'), intr=g('s-int'), crm=g('s-crm');
-      let sScore = (pos?1:0)+(web?1:0)+(exp?1.5:0)+(intr?1.5:0)+(crm?1:0);
-      let sPct = Math.round((sScore/6)*100);
-      if (!web) sPct = Math.min(sPct,60);
-      const dataBlocked = !(exp && intr);
-      const dataCount = (pos?1:0)+(web?1:0)+(exp?1:0)+(intr?1:0)+(crm?1:0);
-
-      return { fPct, sPct, relBlocked, dataBlocked, relCount, dataCount,
-               toggles:{staffed,backups,spof, multi, peak, pos, web, exp, intr, crm} };
-    }
-
-    function renderReadiness({ fPct, sPct, relBlocked, dataBlocked, relCount, dataCount }){
-      // SVG rings
-      setGauge('dialRel',  fPct, '#22c55e');
-      setGauge('dialData', sPct, '#0ea5e9');
-
-      // Text + locks
-      document.getElementById('dialRelVal').textContent  = fPct + '%';
-      document.getElementById('relCount').textContent    = `${relCount}/5`;
-      document.getElementById('relLock').classList.toggle('hidden', !relBlocked);
-
-      document.getElementById('dialDataVal').textContent = sPct + '%';
-      document.getElementById('dataCount').textContent   = `${dataCount}/5`;
-      document.getElementById('dataLock').classList.toggle('hidden', !dataBlocked);
-    }
-
-    /* ---------- Numbers ---------- */
+    const VAT_RATE=0.20, val=id=>+document.getElementById(id)?.value||0;
     function computeNumbers(){
-      const val = id => +document.getElementById(id).value || 0;
-      const orders=val('inOrders'), aov=val('inAov'), mixPct=val('inMix')/100, appFee=val('inAppFee')/100,
-            cardPct=val('inCardShare')/100, cardFee=val('inCard')/100, salaries=val('inSalaries'),
-            rent=val('inRent'), suppliers=val('inSuppliers');
-
-      const rev=orders*aov, appRev=rev*mixPct, dirRev=rev-appRev, comm=appRev*appFee, cards=rev*cardPct*cardFee;
-      const salPct = rev>0 ? (salaries/rev)*100 : 0, rentPct = rev>0 ? (rent/rev)*100 : 0, suppPct = rev>0 ? (suppliers/rev)*100 : 0;
-
-      return {orders,aov,mixPct,appFee,cardPct,cardFee,salaries,rent,suppliers, rev,appRev,dirRev,comm,cards,salPct,rentPct,suppPct};
-    }
-    function renderNumbers(n){
-      document.getElementById('outRev').textContent    = toGBP(n.rev);
-      document.getElementById('outAppRev').textContent = toGBP(n.appRev);
-      document.getElementById('outDirRev').textContent = toGBP(n.dirRev);
-      document.getElementById('outComm').textContent   = toGBP(n.comm);
-      document.getElementById('outCards').textContent  = toGBP(n.cards);
-      document.getElementById('outSal').textContent    = toGBP(n.salaries);
-      document.getElementById('outRent').textContent   = toGBP(n.rent);
-      document.getElementById('outSupp').textContent   = toGBP(n.suppliers);
-      document.getElementById('outSalPct').textContent  = isFinite(n.salPct)? n.salPct.toFixed(1) + '%' : '—';
-      document.getElementById('outRentPct').textContent = isFinite(n.rentPct)? n.rentPct.toFixed(1) + '%' : '—';
-      document.getElementById('outSuppPct').textContent = isFinite(n.suppPct)? n.suppPct.toFixed(1) + '%' : '—';
+      const orders=val('inOrders'), aov=val('inAov');
+      const mixPct=val('inMix')/100, appFee=val('inAppFee')/100;
+      const salaries=val('inSalaries'), suppliers=val('inSuppliers'), rent=val('inRent');
+      const cardPct=val('inCardShare')/100, cardFee=val('inCard')/100, other=val('inOther');
+      const rev=orders*aov, appRev=rev*mixPct, dirRev=rev-appRev, comm=appRev*appFee, cards=rev*cardPct*cardFee, vatDue=rev*VAT_RATE;
+      const salPct=rev?(salaries/rev)*100:0, rentPct=rev?(rent/rev)*100:0, suppPct=rev?(suppliers/rev)*100:0;
+      const primePct=salPct+suppPct, directPct=(1-mixPct)*100, keptRough=rev-(comm+cards+salaries+rent+suppliers+other+vatDue);
+      const totalCosts=(comm+cards+salaries+rent+suppliers+other+vatDue);
+      return {orders,aov,mixPct,appFee,cardPct,cardFee,salaries,suppliers,rent,other,rev,appRev,dirRev,comm,cards,vatDue,salPct,rentPct,suppPct,primePct,directPct,keptRough,totalCosts};
     }
 
-    /* ---------- Insight + Strategy ---------- */
-    function buildInsightAndStrategy(R, n){
-      const low = n.appRev * 0.10 * n.appFee, high = n.appRev * 0.20 * n.appFee;
-      const moneyHint = (n.appRev > 0 && n.appFee > 0) ? `; shifting 10–20% from apps could recover ${toGBP(low)}–${toGBP(high)}/mo` : '';
+    function setBar(barEl,markEl,cur,tgt){
+      const c=Math.max(0,Math.min(100,cur));
+      barEl.style.width=c+'%'; markEl.style.left=tgt+'%';
+      barEl.style.background=c>tgt?'#b91c1c':'#065f46';
+    }
+    function renderBars(n){
+      const s=(id,txt)=>{const el=document.getElementById(id); if(el) el.textContent=txt;};
+      s('labCur',isFinite(n.salPct)?n.salPct.toFixed(1)+'%':'—%');
+      s('cogsCur',isFinite(n.suppPct)?n.suppPct.toFixed(1)+'%':'—%');
+      s('rentCur',isFinite(n.rentPct)?n.rentPct.toFixed(1)+'%':'—%');
+      s('directNow',isFinite(n.directPct)?Math.round(n.directPct)+'%':'—%');
+      setBar(document.getElementById('labBar'),document.getElementById('labMark'),n.salPct,25);
+      setBar(document.getElementById('cogsBar'),document.getElementById('cogsMark'),n.suppPct,32);
+      setBar(document.getElementById('rentBar'),document.getElementById('rentMark'),n.rentPct,10);
+      const gap=(cur,t)=>cur>t?`▲ ${(cur-t).toFixed(1)} pp`:''; s('labGap',gap(n.salPct,25)); s('cogsGap',gap(n.suppPct,32)); s('rentGap',gap(n.rentPct,10));
+    }
+    function renderCards(n){
+      const fmt=p=>isFinite(p)?'£'+Math.round(p).toLocaleString():'—';
+      document.getElementById('k1').textContent=fmt(n.rev);
+      document.getElementById('k2').textContent=fmt(n.totalCosts);
+      document.getElementById('k3').textContent=fmt(n.keptRough);
+    }
 
-      let insight;
-      if (R.relBlocked && R.dataBlocked) {
-        insight = `Start with foundations (SPOF + Peak QC), then enable 90-day exports & integrations${moneyHint}.`;
-      } else if (R.relBlocked) {
-        insight = `Reliability is blocked — fix SPOF and Peak QC before “growth” plays${moneyHint}.`;
-      } else if (R.dataBlocked) {
-        insight = `Data is blocked — turn on exports & integrations to make CRM/win-backs worthwhile${moneyHint}.`;
-      } else if (R.fPct >= 70 && R.sPct < 70) {
-        insight = `Reliable at peak; data is weak — enable exports & integrations and improve web capture${moneyHint}.`;
-      } else if (R.fPct < 70 && R.sPct >= 70) {
-        insight = `Data-ready but fragile — add backups & cross-cover, fix SPOF, lock in quality before scaling.`;
-      } else {
-        insight = `Solid base — focus on switching orders from apps to direct and price/volume plays${moneyHint}.`;
+    /* KPI toggle (Step 6) */
+    let currentKpi='summary';
+    function renderKpis(mode,n){
+      const k1lab=document.getElementById('k1lab'), k2lab=document.getElementById('k2lab'), k3lab=document.getElementById('k3lab');
+      const k1=document.getElementById('k1'), k2=document.getElementById('k2'), k3=document.getElementById('k3');
+      const money=v=>'£'+Math.round(v).toLocaleString();
+      if(mode==='summary'){
+        k1lab.textContent='Revenue (est.)'; k1.textContent=money(n.rev);
+        k2lab.textContent='Total costs (est.)'; k2.textContent=money(n.totalCosts);
+        k3lab.textContent='Rough profit (after VAT)'; k3.textContent=money(n.keptRough);
+      }else if(mode==='channels'){
+        const appPct=isFinite(n.mixPct)?Math.round(n.mixPct*100):0;
+        const directPct=isFinite(n.directPct)?Math.round(n.directPct):0;
+        k1lab.textContent='Direct share'; k1.textContent=isFinite(directPct)?directPct+'%':'—';
+        k2lab.textContent='App share'; k2.textContent=isFinite(appPct)?appPct+'%':'—';
+        k3lab.textContent='App commission (est.)'; k3.textContent=money(n.comm);
+      }else if(mode==='fees'){
+        k1lab.textContent='Card fees (est.)'; k1.textContent=money(n.cards);
+        k2lab.textContent='App commission (est.)'; k2.textContent=money(n.comm);
+        k3lab.textContent='VAT due (est.)'; k3.textContent=money(n.vatDue);
       }
-      document.getElementById('insight').textContent = insight;
+    }
+    document.addEventListener('click', (e)=>{
+      const tab=e.target.closest('.kpiTab');
+      if(!tab) return;
+      document.querySelectorAll('.kpiTab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      currentKpi=tab.getAttribute('data-kpi')||'summary';
+      renderKpis(currentKpi, computeNumbers());
+    });
 
-      const items = [];
-      const push = (title, why, weight=1) => items.push({title, why, weight});
+    /* Moves — with single main impact */
+    function buildCandidates(R,n){
+      const need=k=>!R.toggles[k]; const items=[];
+      if(need('backups')) items.push({cat:'Reliability',title:'Add backups',why:'Cover sickness/late arrivals.',risk:'Thin cover can shut you on busy nights.',impacts:['Flow'],base:4,effort:1});
+      if(need('spof')) items.push({cat:'Reliability',title:'Remove single point of failure',why:'Service holds if someone is off.',risk:'Refunds & bad reviews if it breaks.',impacts:['Flow'],base:4,effort:2});
+      if(need('peak')) items.push({cat:'Reliability',title:'Lock in peak-time quality',why:'Rush stays consistent.',risk:'More remakes/voids at rush.',impacts:['Flow'],base:4,effort:2});
 
-      if (R.relBlocked){
-        if (!R.toggles.spof) push('Remove single point of failure','Add cover/SOP so one absence can’t stop service.',4);
-        if (!R.toggles.peak) push('Lock in Peak QC','Prep/hold/pack standards for rush hour.',4);
-      }
-      if (!R.toggles.staffed) push('Close staffing gap','Scheduling + hiring + cross-training to meet peak.',3);
-      if (!R.toggles.backups) push('Add backups','Chef/front/courier contingencies.',2);
-      if (!R.toggles.multi)   push('Cross-train for multi-role','Resilience at peak and sickness cover.',2);
+      if(need('exp')) items.push({cat:'Data',title:'Turn on 90-day exports',why:'See what’s working.',risk:'Blind spots; guesswork decisions.',impacts:['Decision'],base:4,effort:1});
+      if(need('intr')) items.push({cat:'Data',title:'Connect POS ↔ Web ↔ Courier',why:'One flow; fewer mismatches.',risk:'Totals don’t match; missed orders.',impacts:['Flow','Decision'],base:4,effort:2});
 
-      if (R.dataBlocked){
-        if (!R.toggles.exp)  push('Enable 90-day exports','You can’t target/measure without data access.',4);
-        if (!R.toggles.intr) push('Connect POS ↔ web ↔ courier','Remove double entry; unified orders.',4);
-      }
-      if (!R.toggles.web) push('Turn on web ordering','Own checkout; build direct habit.',3);
-      if (!R.toggles.pos) push('Stabilise POS','Core transaction spine for reporting.',2);
-      if (!R.toggles.crm) push('Switch on reviews/CRM', R.dataBlocked? 'Queue after exports/integrations.' : 'Keep repeat orders warm.', R.dataBlocked?1:2);
+      if(need('web')) items.push({cat:'Channels',title:'Switch on web ordering',why:'Own checkout; build direct habit.',risk:'App-only = renting customers.',impacts:['Flow','Leaks','Margins','Kept'],base:3,effort:2});
+      const nudgeApps=(n.mixPct>=0.50 && n.appFee>=0.12 && (n.appRev*n.appFee*0.10)>=150);
+      if(nudgeApps) items.push({cat:'Channels',title:'App share is high',why:'Direct share is low vs potential.',risk:'Lower £ kept per order each month.',impacts:['Leaks','Margins','Kept'],base:3,effort:2});
 
-      const over = (val, a, b) => val > b ? 'critical' : (val > a ? 'caution' : 'ok');
-      const salFlag  = over(n.salPct, 26, 30), rentFlag = over(n.rentPct, 10, 12), suppFlag = over(n.suppPct, 35, 38);
-      const appHeavy = (n.mixPct > 0.5 && n.appFee >= 0.12);
-      const cardHeavy= (n.cardPct > 0.85 && n.cardFee >= 0.018);
+      if(n.salPct>26) items.push({cat:'Costs',title:'Staff cost running hot',why:'Cuts what you keep.',risk:'Pressure stays each month.',impacts:['Margins','Kept'],base:(n.salPct>30?3:2),effort:2});
+      if(n.suppPct>35) items.push({cat:'Costs',title:'Food/packaging running hot',why:'Waste or low-margin lines drag.',risk:'£ kept per order stays low.',impacts:['Margins','Kept'],base:(n.suppPct>38?3:2),effort:2});
+      if(n.rentPct>10) items.push({cat:'Costs',title:'Rent is heavy',why:'Fixed cost dominates at current sales.',risk:'% worsens when volume dips.',impacts:['Margins','Kept'],base:(n.rentPct>12?2:1),effort:2});
+      return items;
+    }
+    function scoreMove(m,R){ let s=(m.base||1)-(m.effort||1); if(m.cat==='Costs'&&R.fPct<70) s-=1.5; return s; }
 
-      if (salFlag !== 'ok')  push('Fix staffing cost ratio', `Salaries at ${n.salPct.toFixed(1)}% — tighten rota/cross-train.`, salFlag==='critical'?3:2);
-      if (suppFlag !== 'ok') push('Menu engineering / COGS', `Suppliers at ${n.suppPct.toFixed(1)}% — bundles, bands, portions, waste.`, suppFlag==='critical'?3:2);
-      if (rentFlag !== 'ok') push('Lift volume vs fixed rent', `Rent at ${n.rentPct.toFixed(1)}% — push collection/upsell; extend profitable hours if Reliability ≥70%.`, rentFlag==='critical'?2:1);
-      if (appHeavy)  push('Shift 10–20% from apps → direct', `Recover ${toGBP(low)}–${toGBP(high)}/mo via better mobile on-ramp & fee timing.`, 3);
-      if (cardHeavy) push('Optimise card cost', 'Negotiate rate; reduce needless card retries.', 1);
-
-      items.sort((a,b)=>b.weight-a.weight);
-      const box = document.getElementById('strategyList');
-      box.innerHTML='';
-      items.slice(0,6).forEach(i=>{
+    function renderMoves(cands,hasData){
+      const box=document.getElementById('movesList'); if(!box) return; box.innerHTML='';
+      if(!hasData){
         const d=document.createElement('div');
-        d.className='rounded-lg border border-slate-200 p-3';
-        d.innerHTML=`<div class="text-[14px] font-semibold text-slate-800">${i.title}</div><div class="text-[13.5px] text-slate-600 mt-1">${i.why}</div>`;
-        box.appendChild(d);
-      });
-    }
-
-    /* ---------- Recalc pipeline ---------- */
-    function recalc(){
-      const R = readiness();
-      renderReadiness(R);
-      const n = computeNumbers();
-      renderNumbers(n);
-      buildInsightAndStrategy(R,n);
-    }
-
-    // Robust delegated listeners (works for hidden inputs + label clicks)
-    const cap = document.getElementById('capture');
-    cap.addEventListener('change', (e) => {
-      const t = e.target; if (!t) return;
-      if (t.type === 'checkbox' || t.type === 'number' || t.type === 'text') recalc();
-    });
-    cap.addEventListener('input', (e) => {
-      const t = e.target; if (!t) return;
-      if (t.type === 'number' || t.type === 'text') recalc();
-    });
-
-    // Initial compute
-    recalc();
-
-    // PNG export – wait for fonts + mask inputs to avoid text baseline shift
-    document.getElementById('btnPng')?.addEventListener('click', exportPNG);
-
-    async function exportPNG() {
-      const source = document.getElementById('capture');
-
-      if (document.fonts && document.fonts.ready) {
-        try { await document.fonts.ready; } catch {}
+        d.className='rounded-lg border border-dashed p-4 text-sm';
+        d.style.borderColor='var(--line)';
+        d.textContent='Tick setup/tools and add rough numbers to see your best next steps.';
+        box.appendChild(d); return;
+      }
+      const IMPACT={
+        Flow:{label:'Flow ↑',bg:'rgba(59,130,246,.12)',bd:'rgba(59,130,246,.35)',ink:'#3b82f6',icon:'🌊'},
+        Leaks:{label:'Leaks ↓',bg:'rgba(245,158,11,.12)',bd:'rgba(245,158,11,.35)',ink:'#f59e0b',icon:'💧'},
+        Margins:{label:'Margins ↑',bg:'rgba(16,185,129,.12)',bd:'rgba(16,185,129,.35)',ink:'#10b981',icon:'📈'},
+        Decision:{label:'Data-backed decisions',bg:'rgba(56,189,248,.12)',bd:'rgba(56,189,248,.35)',ink:'#38bdf8',icon:'🧠'},
+        Ready:{label:'Pressure-tested service',bg:'rgba(139,92,246,.12)',bd:'rgba(139,92,246,.35)',ink:'#8b5cf6',icon:'⚙️'},
+        Kept:{label:'£ kept ↑',bg:'rgba(99,102,241,.12)',bd:'rgba(99,102,241,.35)',ink:'#6366f1',icon:'💰'},
+        Overall:{label:'Overall profitability ↑',bg:'rgba(250,204,21,.12)',bd:'rgba(250,204,21,.35)',ink:'#eab308',icon:'⭐'}
+      };
+      function pickImpact(m){
+        if(m.cat==='Data') return IMPACT.Decision;
+        if(m.cat==='Reliability') return IMPACT.Ready;
+        if(m.cat==='Costs') return IMPACT.Margins;
+        if(m.cat==='Channels'){
+          const imps=Array.isArray(m.impacts)?m.impacts:[];
+          if(imps.length>1) return IMPACT.Overall;
+          if(imps[0]==='Flow') return IMPACT.Flow;
+          if(imps[0]==='Leaks') return IMPACT.Leaks;
+          if(imps[0]==='Margins') return IMPACT.Margins;
+          return IMPACT.Overall;
+        }
+        const imps=Array.isArray(m.impacts)?m.impacts:[];
+        if(imps.length>1) return IMPACT.Overall;
+        if(imps[0] && IMPACT[imps[0]]) return IMPACT[imps[0]];
+        return IMPACT.Overall;
       }
 
-      const clone = source.cloneNode(true);
-
-      // Pair original inputs with their cloned counterparts
-      const origInputs  = source.querySelectorAll('input');
-      const cloneInputs = clone.querySelectorAll('input');
-
-      cloneInputs.forEach((ci, i) => {
-        const oi = origInputs[i];
-        if (!oi) return;
-
-        // Skip checkboxes entirely (prevents “on” text artefacts)
-        if (oi.type === 'checkbox') return;
-        if (oi.type !== 'text' && oi.type !== 'number') return;
-
-        ci.setAttribute('value', oi.value);
-
-        const wrapper = clone.ownerDocument.createElement('div');
-        wrapper.style.position = 'relative';
-        ci.parentNode.insertBefore(wrapper, ci);
-        wrapper.appendChild(ci);
-
-        ci.style.color = 'transparent';
-        ci.style.caretColor = 'transparent';
-
-        const cs = getComputedStyle(oi);
-        const mask = clone.ownerDocument.createElement('span');
-        mask.textContent = oi.value || '';
-        mask.style.position = 'absolute';
-        mask.style.left = '0'; mask.style.top = '0'; mask.style.right = '0'; mask.style.bottom = '0';
-        mask.style.display = 'flex'; mask.style.alignItems = 'center'; mask.style.justifyContent = 'flex-start';
-        mask.style.font = cs.font; mask.style.letterSpacing = cs.letterSpacing; mask.style.padding = cs.padding; mask.style.color = cs.color;
-
-        wrapper.appendChild(mask);
-      });
-
-      // Remove backdrop filters in clone for html2canvas compatibility on mobiles
-      clone.querySelectorAll('[class*="backdrop-blur"]').forEach(el => {
-        el.className = el.className.replace(/backdrop-blur-\S+/g, '');
-      });
-
-      const stage = document.createElement('div');
-      stage.style.position = 'fixed'; stage.style.left = '-99999px'; stage.style.top = '0';
-      stage.appendChild(clone);
-      document.body.appendChild(stage);
-
-      let canvas;
-      try {
-        canvas = await html2canvas(clone, {
-          backgroundColor: '#eef2f7',
-          scale: 2,
-          useCORS: true,
-          logging: false
+      cands.map(m=>({m,s:scoreMove(m, readiness())}))
+        .sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.m)
+        .forEach(m=>{
+          const main=pickImpact(m);
+          const card=document.createElement('div');
+          card.className='rounded-lg border p-3 card';
+          card.innerHTML=`
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold" style="color:var(--muted)">${m.cat}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full border"
+                    style="border-color:${main.bd}; color:${main.ink}; background:${main.bg}; display:inline-flex; align-items:center; gap:.35rem">
+                <span>${main.icon}</span>${main.label}
+              </span>
+            </div>
+            <div class="text-[15px] font-semibold">${m.title}</div>
+            <div class="text-sm mt-0.5"><b>Why:</b> ${m.why}</div>
+            <div class="text-xs text-rose-600 mt-1"><b>If we leave it:</b> ${m.risk}</div>`;
+          box.appendChild(card);
         });
-      } catch {
-        canvas = null;
-      }
-      document.body.removeChild(stage);
-
-      if (!canvas || !canvas.width) {
-        alert('Export failed in this browser. Try desktop Chrome as a fallback.');
-        return;
-      }
-
-      const a = document.createElement('a');
-      a.download = 'profit-snapshot.png';
-      a.href = canvas.toDataURL('image/png');
-      a.click();
     }
-  </script>
+    function anyProvided(){
+      const R=readiness(); const togglesAny=Object.values(R.toggles).some(Boolean);
+      const n=computeNumbers();
+      const numbersAny=(n.rev||0)>0||n.salPct||n.suppPct||n.rentPct||n.mixPct||n.appFee;
+      return togglesAny||numbersAny;
+    }
 
+    /* Demo numbers */
+    document.getElementById('btnDemo')?.addEventListener('click',()=>{
+      const set=(id,v)=>{const el=document.getElementById(id); if(el){ el.value=v; el.dispatchEvent(new Event('input')); }};
+      set('inOrders',500); set('inAov',30); set('inSalaries',5000); set('inSuppliers',5000);
+      set('inRent',2000); set('inOther',500); set('inMix',30); set('inAppFee',30);
+      set('inCardShare',80); set('inCard',2);
+      if(idx===6){ const n=computeNumbers(); renderCards(n); renderKpis(currentKpi,n); renderBars(n); }
+    });
+
+    // Live updates
+    document.addEventListener('input',e=>{
+      if(['number','text'].includes(e.target.type)&&idx>=6&&idx<=7){
+        const n=computeNumbers(); renderBars(n); renderCards(n); renderKpis(currentKpi,n);
+        renderMoves(buildCandidates(readiness(), n), anyProvided());
+      }
+    });
+    document.addEventListener('change',e=>{
+      if(e.target.type==='checkbox'&&idx>=6&&idx<=7){
+        const n=computeNumbers(); renderBars(n); renderCards(n); renderKpis(currentKpi,n);
+        renderMoves(buildCandidates(readiness(), n), anyProvided());
+      }
+    });
+
+    /* Step 8 Popovers — fixed position, consistent per card, no layout shift */
+    (function(){
+      const closeAll = () => document.querySelectorAll('.popover').forEach(p=>p.classList.add('hidden'));
+
+      document.body.addEventListener('click', (ev)=>{
+        const btn = ev.target.closest('.infoBtn');
+        if(!btn){ closeAll(); return; }
+
+        const id  = btn.getAttribute('data-pop');
+        const pop = id && document.getElementById(id);
+        if(!pop) return;
+
+        document.querySelectorAll('.popover').forEach(p=>{ if(p!==pop) p.classList.add('hidden'); });
+
+        const card = btn.closest('.rounded-lg.border') || btn.closest('.card') || btn.parentElement;
+        const cr   = card.getBoundingClientRect();
+
+        pop.classList.remove('hidden');
+
+        const pad = 8;
+        const vw  = window.innerWidth;
+        const vh  = window.innerHeight;
+        const pw  = pop.offsetWidth  || 280;
+        const ph  = pop.offsetHeight || 120;
+
+        let x = cr.right - pw - pad;
+        let y = cr.top + pad;
+
+        if (x < 6) x = 6;
+        if (x + pw > vw - 6) x = vw - pw - 6;
+        if (y < 6) y = 6;
+        if (y + ph > vh - 6) y = vh - ph - 6;
+
+        pop.style.left = `${x}px`;
+        pop.style.top  = `${y}px`;
+      });
+
+      document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeAll(); });
+    })();
+
+    /* Calendly button: popup when ready, fallback if not */
+    (function(){
+      const btn = document.getElementById('bookBtn');
+      const fallback = document.getElementById('bookFallback');
+      const url = 'https://calendly.com/cybernetichawk/discovery-call';
+
+      function openPopup(){
+        try{
+          if (window.Calendly && typeof Calendly.initPopupWidget === 'function') {
+            Calendly.initPopupWidget({ url });
+            return true;
+          }
+        }catch(e){}
+        return false;
+      }
+
+      btn?.addEventListener('click',()=>{
+        btn.setAttribute('aria-busy','true');
+        const ok = openPopup();
+        if(!ok){
+          window.open(url,'_blank','noopener');
+        }
+        // small delay so the press feels snappy, then clear
+        setTimeout(()=>btn.removeAttribute('aria-busy'),350);
+      });
+
+      // If the Calendly script loads after page render, no changes needed — we call it on click.
+      // The fallback link remains available below the button.
+    })();
+
+    // Init
+    showStep(1);
+  </script>
 </body>
 </html>
